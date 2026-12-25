@@ -1,0 +1,3594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ClassFlow v2.7 · 可审计的过程性课堂互动系统</title>
+<style>
+/* ============================================================
+   ClassFlow v2.1 · 视觉设计系统
+   现代 SaaS 风格 / 靛蓝渐变 / 分层阴影 / 精致微交互
+   ============================================================ */
+:root{
+  /* 主色与语义色 */
+  --primary:#4f46e5; --primary-2:#6366f1; --primary-dark:#4338ca;
+  --accent:#0ea5e9; --ok:#059669; --bad:#e11d48; --warn:#d97706;
+  --okbg:#ecfdf5; --badbg:#fff1f2; --warnbg:#fffbeb;
+  /* 中性色 */
+  --bg:#f3f5fb; --surface:#ffffff; --surface-2:#f8fafc;
+  --ink:#1e293b; --ink-2:#334155; --muted:#64748b; --line:#e6eaf2;
+  /* 渐变与阴影 */
+  --grad-brand:linear-gradient(135deg,#4f46e5 0%,#6366f1 55%,#0ea5e9 100%);
+  --grad-top:linear-gradient(110deg,#1e1b4b 0%,#312e81 50%,#1e3a8a 100%);
+  --grad-soft:linear-gradient(135deg,#eef2ff 0%,#f0f9ff 100%);
+  --sh-sm:0 1px 2px rgba(15,23,42,.04),0 1px 3px rgba(15,23,42,.06);
+  --sh-md:0 4px 12px rgba(30,41,59,.06),0 2px 4px rgba(30,41,59,.04);
+  --sh-lg:0 12px 32px rgba(49,46,129,.10),0 2px 8px rgba(15,23,42,.05);
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",
+    "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 400px at 85% -120px,rgba(99,102,241,.10),transparent 70%),
+                   radial-gradient(700px 360px at 0% 20%,rgba(14,165,233,.06),transparent 70%);
+  background-attachment:fixed;
+}
+b,strong{font-weight:650}
+code{background:#eef2ff;color:var(--primary-dark);padding:1px 6px;border-radius:5px;font-size:12px;
+  font-family:ui-monospace,SFMono-Regular,monospace}
+
+/* ---------- 顶栏 ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;
+  padding:13px 30px;background:var(--grad-top);color:#fff;
+  box-shadow:0 4px 20px rgba(30,27,75,.22);border-bottom:1px solid rgba(255,255,255,.08);
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:750;letter-spacing:.2px}
+.brand::before{
+  content:"C";width:30px;height:30px;border-radius:9px;background:var(--grad-brand);
+  box-shadow:0 2px 10px rgba(99,102,241,.5),inset 0 1px 0 rgba(255,255,255,.3);
+  display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;flex:none;
+}
+.brand span{color:#a5b4fc;font-weight:700}
+.brand small{font-weight:400;font-size:12px;color:rgba(224,231,255,.72);margin-left:4px;
+  padding-left:12px;border-left:1px solid rgba(255,255,255,.18)}
+.role-tabs{display:inline-flex;background:rgba(255,255,255,.10);padding:4px;border-radius:11px;
+  border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.role-tabs button{
+  background:transparent;color:rgba(224,231,255,.82);border:0;padding:7px 20px;cursor:pointer;
+  border-radius:8px;font-size:13px;font-weight:600;transition:all .22s var(--ease);
+}
+.role-tabs button:hover{color:#fff}
+.role-tabs button.active{background:#fff;color:var(--primary-dark);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+
+/* ---------- 布局与侧栏 ---------- */
+.layout{display:flex;max-width:1320px;margin:0 auto;gap:8px;padding:0 16px}
+.side{
+  width:192px;flex:none;padding:26px 12px;position:sticky;top:62px;
+  height:calc(100vh - 62px);align-self:flex-start;
+}
+.side a{
+  display:flex;align-items:center;gap:10px;padding:11px 14px;color:var(--ink-2);
+  text-decoration:none;border-radius:var(--r-sm);margin-bottom:5px;font-weight:550;
+  transition:all .2s var(--ease);position:relative;
+}
+.side a::before{
+  counter-increment:nav;content:counter(nav);
+  width:21px;height:21px;flex:none;display:grid;place-items:center;border-radius:7px;
+  font-size:11px;font-weight:700;color:var(--muted);background:#e9edf6;transition:all .2s var(--ease);
+}
+.side{counter-reset:nav}
+.side a:hover{background:#e9ecf8;color:var(--primary-dark);transform:translateX(2px)}
+.side a:hover::before{background:#dbe0f7;color:var(--primary-dark)}
+.side a.active{background:var(--grad-soft);color:var(--primary-dark);font-weight:650;
+  box-shadow:inset 0 0 0 1px rgba(79,70,229,.12)}
+.side a.active::before{background:var(--grad-brand);color:#fff;box-shadow:0 2px 6px rgba(79,70,229,.35)}
+.main{flex:1;min-width:0;padding:22px 22px 70px}
+
+/* ---------- 区块标题 ---------- */
+.sec{margin-bottom:34px;scroll-margin-top:82px}
+.sec h2{
+  display:flex;align-items:center;gap:10px;font-size:17px;font-weight:720;
+  color:var(--ink);margin:0 0 4px;letter-spacing:.2px;
+}
+.sec h2::before{
+  content:"";width:4px;height:20px;border-radius:4px;background:var(--grad-brand);flex:none;
+  box-shadow:0 2px 6px rgba(79,70,229,.3);
+}
+h3{font-size:14.5px;font-weight:680;margin:0 0 10px;color:var(--ink)}
+.muted,.hint{color:var(--muted);font-size:12.5px}
+.sec > .muted{margin:0 0 12px;display:block}
+
+/* ---------- 卡片 ---------- */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);
+  padding:18px 20px;margin-top:12px;box-shadow:var(--sh-sm);transition:box-shadow .25s var(--ease);
+}
+.card:hover{box-shadow:var(--sh-md)}
+.sec > .card:first-of-type{margin-top:0}
+
+/* ---------- 表单控件 ---------- */
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.row.between{justify-content:space-between}
+input,textarea,select{
+  border:1px solid #d8dfeb;border-radius:var(--r-sm);padding:8px 11px;font-size:13px;
+  font-family:inherit;background:#fff;color:var(--ink);transition:all .18s var(--ease);
+}
+input::placeholder,textarea::placeholder{color:#a3aec0}
+input:focus,textarea:focus,select:focus{
+  outline:none;border-color:var(--primary-2);box-shadow:0 0 0 3px rgba(99,102,241,.14)
+}
+input[type=number]{width:72px}
+textarea{width:100%;resize:vertical;margin:8px 0;line-height:1.6}
+
+/* ---------- 按钮 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid #d8dfeb;background:#fff;color:var(--ink-2);
+  padding:8px 15px;border-radius:var(--r-sm);cursor:pointer;font-size:13px;font-weight:600;
+  font-family:inherit;box-shadow:0 1px 2px rgba(15,23,42,.03);
+  transition:all .18s var(--ease);
+}
+.btn:hover{background:var(--surface-2);border-color:#c3cde0;transform:translateY(-1px);box-shadow:var(--sh-sm)}
+.btn:active{transform:translateY(0)}
+.btn-primary{background:var(--grad-brand);color:#fff;border-color:transparent;
+  box-shadow:0 3px 10px rgba(79,70,229,.28)}
+.btn-primary:hover{background:linear-gradient(135deg,#4338ca,#4f46e5 55%,#0284c7);
+  box-shadow:0 6px 16px rgba(79,70,229,.36);border-color:transparent}
+.btn-sub{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 3px 10px rgba(14,165,233,.24)}
+.btn-sub:hover{background:#0284c7;border-color:transparent;box-shadow:0 6px 14px rgba(14,165,233,.32)}
+.btn-ghost{color:var(--bad);border-color:#fecdd3;background:#fff}
+.btn-ghost:hover{background:var(--badbg);border-color:#fda4af}
+.chk{display:inline-flex;gap:5px;align-items:center;font-size:13px;color:var(--ink-2);cursor:pointer}
+.chk input{accent-color:var(--primary);width:15px;height:15px;cursor:pointer}
+.btn-file{position:relative;overflow:hidden}
+.btn-file input[type=file]{position:absolute;left:0;top:0;opacity:0;width:100%;height:100%;cursor:pointer}
+
+/* ---------- 表格 ---------- */
+.table-wrap{max-height:360px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:var(--r-sm)}
+table.table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:0}
+.table th,.table td{border-bottom:1px solid var(--line);padding:9px 11px;text-align:left}
+.table th{background:linear-gradient(180deg,#f8fafc,#f1f5f9);color:var(--ink-2);
+  font-weight:650;position:sticky;top:0;z-index:1;font-size:12px}
+.table tbody tr{transition:background .15s}
+.table tbody tr:hover{background:#f8faff}
+.table tbody tr:last-child td{border-bottom:0}
+.row-bad{background:var(--badbg)!important}
+.row-ok{background:transparent}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:650}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}
+
+/* ---------- 签到任务(教师发布签到方式) ---------- */
+.task-banner{
+  background:linear-gradient(120deg,#eef2ff 0%,#f0f9ff 60%,#ffffff 100%);
+  border:1px solid #c7d2fe;border-left:4px solid var(--primary);
+}
+.task-banner h3{color:var(--primary-dark)}
+.task-main{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 4px;font-size:14px}
+.task-kind{
+  display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:700;
+  color:#fff;background:var(--grad-brand);box-shadow:0 2px 6px rgba(79,70,229,.28);
+}
+.task-meta{color:var(--muted);font-size:12px;margin-top:2px}
+.task-code{margin:8px 0 4px;font-size:13px;color:var(--ink-2)}
+.task-code b{
+  font-family:ui-monospace,SFMono-Regular,monospace;font-size:22px;letter-spacing:6px;
+  color:var(--primary-dark);background:#eef2ff;border:1px dashed #a5b4fc;border-radius:8px;
+  padding:2px 12px;margin:0 6px;display:inline-block;
+}
+.countdown.task-cd{font-size:12.5px;padding:3px 10px}
+.task-active{padding:4px 0}
+.task-banner .row input{flex:1;min-width:200px;max-width:280px}
+
+/* ---------- 平时分 ---------- */
+.my-score-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:6px 0 10px}
+.my-score-num{display:flex;align-items:baseline;gap:4px;flex:none}
+.my-score-num b{font-size:36px;font-weight:780;color:var(--primary-dark);letter-spacing:-1px;
+  font-variant-numeric:tabular-nums;line-height:1}
+.my-score-num span{color:var(--muted);font-size:13px}
+.my-score-bar{flex:1;min-width:160px;height:12px;border-radius:20px;background:#eef2f9;overflow:hidden;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.06)}
+.my-score-fill{height:100%;border-radius:20px;background:var(--grad-brand);transition:width .5s var(--ease);
+  box-shadow:0 1px 4px rgba(79,70,229,.3)}
+.score-chips{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.score-chip{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;
+  font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--line);
+}
+.score-chip b{color:var(--ink-2);font-variant-numeric:tabular-nums}
+.score-chip.on{background:#eef2ff;border-color:#c7d2fe;color:var(--primary-dark)}
+.score-chip.on b{color:var(--primary-dark)}
+.score-cell{display:flex;align-items:center;gap:8px;min-width:86px}
+.acc-cell{display:flex;align-items:center;gap:8px;min-width:132px}
+.acc-cell b{width:52px;flex:none;font-variant-numeric:tabular-nums;color:var(--primary-dark)}
+.acc-cell .mini-track{flex:1}
+.score-cell b{width:28px;flex:none;font-variant-numeric:tabular-nums;color:var(--primary-dark)}
+.mini-track{flex:1;height:7px;border-radius:6px;background:#eef2f9;overflow:hidden}
+.mini-track i{display:block;height:100%;background:var(--grad-brand);border-radius:6px}
+.rank-badge{
+  display:inline-grid;place-items:center;width:23px;height:23px;border-radius:7px;
+  font-size:11.5px;font-weight:700;background:#eef2f9;color:var(--muted);
+}
+.rank-badge.top{background:var(--grad-brand);color:#fff;box-shadow:0 2px 6px rgba(79,70,229,.3)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.table th.num{text-align:right}
+td.num.pos{color:var(--ok);font-weight:650}
+td.num.neg{color:var(--bad);font-weight:650}
+td.num.zero{color:#b6c0cf}
+.adjust-row{background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--r-sm);
+  padding:10px 12px;margin-top:12px}
+.adjust-row select{min-width:180px}
+.rule-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rule-chip{display:inline-block;font-size:11.5px;color:var(--muted);background:#f8fafc;
+  border:1px solid var(--line);border-radius:6px;padding:2px 8px}
+.rule-chip b{color:var(--primary-dark);margin-right:3px}
+.issues{margin-top:12px;background:var(--badbg);border:1px solid #fecdd3;border-radius:var(--r-sm);
+  padding:10px 15px;color:#9f1239;font-size:12.5px}
+.issues ul{margin:6px 0 0;padding-left:20px}
+
+/* ---------- KPI 卡片 ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:12px}
+.kpi{
+  position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--sh-sm);
+  transition:transform .2s var(--ease),box-shadow .2s var(--ease);
+}
+.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle,rgba(99,102,241,.10),transparent 70%)}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.kpi span{display:block;color:var(--muted);font-size:12px;font-weight:550;margin-bottom:2px}
+.kpi b{font-size:26px;font-weight:760;color:var(--primary-dark);font-variant-numeric:tabular-nums;
+  letter-spacing:-.5px;line-height:1.25}
+
+/* ---------- 两栏 ---------- */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two-col .card{margin-top:0}
+
+/* ---------- 弹幕区 ---------- */
+.danmaku-stream{
+  height:160px;overflow:auto;padding:12px 14px;font-size:13px;
+  background:linear-gradient(160deg,#0f172a 0%,#1e1b4b 100%);color:#e2e8f0;
+  border-radius:var(--r-sm);border:1px solid rgba(99,102,241,.25);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.25);margin:10px 0;
+}
+.dm-line{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;
+  align-items:center;gap:4px;animation:dmIn .2s var(--ease)}
+@keyframes dmIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.dm-actor{color:#7dd3fc;font-weight:650}
+.dm-hide{border:0;background:rgba(248,113,113,.14);color:#fca5a5;font-size:11px;cursor:pointer;
+  padding:1px 7px;border-radius:5px;margin-left:auto;transition:background .15s}
+.dm-hide:hover{background:rgba(248,113,113,.28);color:#fecaca}
+
+/* ---------- 题目 / 选项 / 练习 ---------- */
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q:last-child{border-bottom:0;padding-bottom:2px}
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.q-head b{font-size:14.5px}
+.opts{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.opts label{
+  display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid var(--line);
+  border-radius:var(--r-sm);cursor:pointer;background:var(--surface-2);
+  transition:all .16s var(--ease);font-size:13px;
+}
+.opts label:hover{border-color:var(--primary-2);background:#eef2ff}
+.opts input[type=radio]{accent-color:var(--primary);width:15px;height:15px}
+.q-stats{color:var(--muted);font-size:12.5px;margin:8px 0}
+.q-title{font-size:15px;font-weight:680;margin:8px 0;color:var(--ink)}
+.practice-box{padding:6px 0}
+.alert{padding:11px 15px;border-radius:var(--r-sm);margin:10px 0;font-size:12.5px;font-weight:500}
+.alert.ok{background:var(--okbg);color:#065f46;border:1px solid #a7f3d0}
+.alert.err{background:var(--badbg);color:#9f1239;border:1px solid #fecdd3}
+.mono{font-family:ui-monospace,SFMono-Regular,monospace;font-size:11px;color:var(--muted)}
+
+/* ---------- 图表 ---------- */
+.chart{margin:12px 0 4px}
+.chart-title{font-size:12.5px;color:var(--muted);margin:4px 0 12px;font-weight:650}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bar-row{display:flex;align-items:center;gap:10px;font-size:12px}
+.bar-label{width:118px;flex:none;text-align:right;color:var(--ink-2);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;font-weight:550}
+.bar-track{flex:1;background:#eef2f9;border-radius:6px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:var(--grad-brand);border-radius:6px;transition:width .45s var(--ease)}
+.bar-fill.correct{background:linear-gradient(90deg,#10b981,#059669)}
+.bar-fill.mid{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
+.bar-fill.low{background:linear-gradient(90deg,#ef4444,#f43f5e)}
+.bar-val{width:30px;flex:none;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.bar-val.wide{width:54px}
+.bar-mini{margin:8px 0}
+.qchart-item{margin:12px 0;padding-top:10px;border-top:1px dashed var(--line)}
+.countdown{font-size:12px;font-family:ui-monospace,monospace;color:var(--muted);
+  background:#f1f5f9;padding:3px 9px;border-radius:20px}
+.countdown.live{color:#b45309;background:#fef3c7;font-weight:700}
+
+/* ---------- 提示与页脚 ---------- */
+.toast{
+  position:fixed;right:26px;bottom:26px;background:#1e293b;color:#fff;
+  padding:12px 20px;border-radius:var(--r-sm);font-size:13px;font-weight:550;
+  opacity:0;transform:translateY(12px) scale(.97);transition:all .25s var(--ease);
+  pointer-events:none;z-index:60;box-shadow:0 10px 28px rgba(15,23,42,.25);
+}
+.toast.show{opacity:1;transform:none}
+.toast.ok{background:linear-gradient(135deg,#059669,#10b981)}
+.toast.err{background:linear-gradient(135deg,#e11d48,#f43f5e)}
+.footer{color:var(--muted);font-size:12px;text-align:center;margin-top:34px;
+  border-top:1px solid var(--line);padding-top:18px}
+
+/* ---------- 角色功能隔离 ---------- */
+body[data-role="student"] .role-teacher,
+body[data-role="teacher"] .role-student{display:none !important}
+.side a[data-role-only]{display:none}
+body[data-role="student"] .side a[data-role-only="student"],
+body[data-role="teacher"] .side a[data-role-only="teacher"]{display:block}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:960px){
+  .two-col{grid-template-columns:1fr}
+  .side{display:none}
+  .brand small{display:none}
+  .layout{padding:0 8px}
+  .main{padding:16px 12px 50px}
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">ClassFlow <span>v2.7</span> <small>可审计的过程性课堂互动系统</small></div>
+  <div class="role-tabs">
+    <button class="role-tab active" data-role="student">学生端</button>
+    <button class="role-tab" data-role="teacher">教师端</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="side">
+    <a href="#sec-checkin" data-role-only="student">签到 / 签退</a>
+    <a href="#sec-checktask" data-role-only="teacher">发布签到方式</a>
+    <a href="#sec-att" data-role-only="teacher">考勤标记</a>
+    <a href="#sec-engage">互动 / 答题</a>
+    <a href="#sec-practice" data-role-only="student">随堂练习</a>
+    <a href="#sec-stats" data-role-only="teacher">平时分与统计</a>
+    <a href="#sec-accuracy" data-role-only="teacher">答题准确率</a>
+    <a href="#sec-settings" data-role-only="teacher">系统设置</a>
+  </nav>
+
+  <main class="main">
+    <!-- 学生端:登录 + 任务 + 签到签退 + 平时分 -->
+    <section id="sec-checkin" class="sec role-student">
+      <h2>① 学生登录 · 签到 / 签退 · 平时分</h2>
+      <p class="muted">用<b>学号 + 姓名</b>核对班级名单登录,登录后仅可对<b>本人</b>签到与签退;须按<b>教师发布的签到方式</b>完成(签到码方式需输入 4 位签到码,超时任务自动失效)。签到、签退成功自动计入平时分,并全部写入审计链。</p>
+      <div class="card task-banner">
+        <div class="row between" style="margin:0">
+          <h3 style="margin:0">教师发布的签到方式</h3>
+          <span id="stuTaskStatus"></span>
+        </div>
+        <div id="stuTaskBody" class="hint"></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <h3>学生登录</h3>
+          <div id="studentSessionState" class="hint"></div>
+          <div id="stuLoginArea">
+            <div class="row">
+              <input id="stuLoginSid" placeholder="学号(如 2503408001)">
+              <input id="stuLoginName" placeholder="姓名(与名单一致)">
+            </div>
+            <div class="row">
+              <button class="btn btn-primary" id="btnStuLogin">登录</button>
+            </div>
+          </div>
+          <div id="stuLogoutArea" style="display:none">
+            <button class="btn btn-ghost" id="btnStuLogout">退出登录</button>
+          </div>
+          <p class="hint">登录后自动绑定本人学号,可用于签到/签退、发弹幕、答题与随堂练习。</p>
+        </div>
+        <div class="card">
+          <h3>本人签到 / 签退</h3>
+          <div id="myCheckinState" class="hint"></div>
+          <div class="row">
+            <button class="btn btn-primary" id="btnCheckIn">签到(+2)</button>
+            <button class="btn btn-sub" id="btnCheckOut">签退(+1)</button>
+          </div>
+          <div id="myCheckinRecord" class="hint"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row between" style="margin:0 0 6px">
+          <h3 style="margin:0">我的平时分</h3>
+          <span id="myScoreBadge" class="hint"></span>
+        </div>
+        <div id="myScoreBox"></div>
+        <div id="myScoreLedger"></div>
+      </div>
+    </section>
+
+    <!-- 教师端:发布签到方式 -->
+    <section id="sec-checktask" class="sec role-teacher">
+      <h2>② 发布签到方式</h2>
+      <p class="muted">教师按课堂需要发布本次签到任务,可选<b>普通签到 / 签到码签到 / 限时抢签</b>,并设置有效时长(0=不限时)。同一时刻只保留一个进行中任务(发布新任务自动结束旧任务);学生端必须按当前方式签到——签到 +2 分、签退 +1 分。</p>
+      <div class="two-col">
+        <div class="card">
+          <h3>发布新的签到任务</h3>
+          <div class="row">
+            <label>签到方式
+              <select id="taskKind">
+                <option value="normal">普通签到(点击即签)</option>
+                <option value="code">签到码签到(4 位数字)</option>
+                <option value="timed">限时抢签(倒计时)</option>
+              </select>
+            </label>
+            <label>有效时长(秒,0=不限时) <input type="number" id="taskDuration" value="0" min="0" max="3600"></label>
+          </div>
+          <div class="row">
+            <input id="taskTitle" placeholder="任务标题(可选,如:第 3 次课签到)" style="flex:1;min-width:180px">
+          </div>
+          <div class="row">
+            <input id="taskCode" placeholder="4 位签到码(留空自动生成)" maxlength="4" disabled style="width:230px">
+          </div>
+          <p class="hint" id="taskKindHint"></p>
+          <button class="btn btn-primary" id="btnPublishTask">发布签到方式</button>
+        </div>
+        <div class="card">
+          <div class="row between" style="margin:0 0 6px">
+            <h3 style="margin:0">当前签到任务</h3>
+            <span id="taskActiveBadge"></span>
+          </div>
+          <div id="activeTaskBox"><p class="muted">暂无进行中的签到任务。</p></div>
+          <h3 style="margin-top:14px">历史任务</h3>
+          <div id="taskHistory"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 考勤 -->
+    <section id="sec-att" class="sec role-teacher">
+      <h2>③ 考勤标记(过程留痕)</h2>
+      <p class="muted">状态:正常 / 请假 / 缺勤 / 迟到 / 早退 / 其他。每次标记写入当前状态 + append-only 审计哈希链,换设备可通过导出/导入审计包还原。</p>
+      <div id="attSummary" class="kpi-grid"></div>
+      <div class="card">
+        <div class="row between">
+          <button class="btn" id="btnRenderAtt">加载名单并标记</button>
+          <button class="btn btn-ghost" id="btnExportAtt">导出考勤 CSV</button>
+        </div>
+        <div id="attChart" class="chart"></div>
+        <div id="attTable" class="table-wrap"></div>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>全班签到 / 签退明细(按签到方式)</h3><span id="checkinSummary" class="hint"></span></div>
+        <div id="checkinTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 互动 -->
+    <section id="sec-engage" class="sec">
+      <h2>④ 云端互动:弹幕 / 题目 / 答卷</h2>
+      <div class="two-col">
+        <div class="card">
+          <div class="row between">
+            <h3>弹幕(本地 mock 流)</h3>
+            <label class="chk"><input type="checkbox" id="dmToggle" checked> 显示弹幕</label>
+          </div>
+          <div id="danmakuStream" class="danmaku-stream"></div>
+          <div class="row">
+            <input id="dmInput" placeholder="发一条弹幕…" maxlength="120">
+            <button class="btn" id="btnSendDanmaku">发送</button>
+          </div>
+          <p class="hint" id="dmHint">学生端需先登录。教师可点击弹幕右侧“隐藏”,操作会写入审计链。学生发弹幕计入平时分(+1,每日上限 3 条)。</p>
+        </div>
+        <div class="card role-teacher">
+          <h3>教师:发布题目</h3>
+          <div id="teacherOnly">
+            <input id="qTitle" placeholder="题目标题">
+            <textarea id="qOptions" rows="3" placeholder="每行一个选项"></textarea>
+            <div class="row">
+              <label>正确项序号 <input type="number" id="qCorrect" value="0" min="0"></label>
+              <label>时长(秒) <input type="number" id="qDuration" value="120" min="10"></label>
+              <label class="chk"><input type="checkbox" id="qRandom"> 选项随机化</label>
+            </div>
+            <button class="btn btn-primary" id="btnPublish">发布题目</button>
+          </div>
+        </div>
+      </div>
+      <div class="card role-student">
+        <h3>学生:答题须知</h3>
+        <p class="hint" id="guestHint">学生登录后可在下方作答并查看本人回执;教师端可发布题目、撤题与查看统计。发弹幕、答题、练习均自动使用登录学号,答对计入平时分。</p>
+      </div>
+      <div class="card">
+        <div class="row between"><h3>题目列表 / 作答</h3>
+          <button class="btn" id="btnRefreshQ">刷新</button></div>
+        <div id="questionList"></div>
+      </div>
+    </section>
+
+    <!-- 随堂练习 -->
+    <section id="sec-practice" class="sec role-student">
+      <h2>⑤ 随堂练习(本地自测)</h2>
+      <p class="muted">衔接 v1.0 的 <code>openPractice()</code> 入口:不依赖云端,学生可随时自测;作答结果仅本人可见并写入审计留痕,每题首次作答计入平时分(+1,答对再 +2,每日每卷 4 题)。</p>
+      <div class="card">
+        <div class="row between">
+          <button class="btn" id="btnPractice">开始练习 / 下一题</button>
+          <span id="practiceProgress" class="hint"></span>
+        </div>
+        <div id="practiceBox" class="practice-box"><p class="muted">点击“开始练习”加载题目。</p></div>
+        <div id="practiceResult" class="hint"></div>
+      </div>
+    </section>
+
+    <!-- 平时分与统计 -->
+    <section id="sec-stats" class="sec role-teacher">
+      <h2>⑥ 平时分与多维统计</h2>
+      <div class="card">
+        <div class="row between" style="margin:0 0 4px">
+          <h3 style="margin:0">全班平时分(满分 100)</h3>
+          <div>
+            <button class="btn" id="btnRefreshScore">刷新</button>
+            <button class="btn btn-sub" id="btnExportScore">导出平时分 CSV</button>
+          </div>
+        </div>
+        <div id="scoreSummary" class="kpi-grid"></div>
+        <div class="row adjust-row">
+          <select id="adjustSid"></select>
+          <input type="number" id="adjustPts" value="2" min="-20" max="20" step="1" title="调整分值(-20~+20)">
+          <input id="adjustNote" placeholder="调整原因(必填,写入审计链)" style="flex:1;min-width:180px">
+          <button class="btn btn-primary" id="btnAdjustScore">调整平时分</button>
+        </div>
+        <div id="scoreRules" class="hint"></div>
+        <div id="scoreTable" class="table-wrap"></div>
+      </div>
+      <div id="dash" class="kpi-grid"></div>
+      <div id="integrity"></div>
+      <div class="card">
+        <div class="row between">
+          <h3>题目答题分布</h3>
+          <button class="btn" id="btnRefreshStats">刷新统计</button>
+        </div>
+        <div id="qChart" class="chart"></div>
+      </div>
+      <div class="card">
+        <div class="row between">
+          <h3>审计事件(最近 30 条)</h3>
+          <div><button class="btn" id="btnVerify">校验链</button>
+            <button class="btn" id="btnExport">导出审计包</button>
+            <label class="btn btn-file">导入审计包<input type="file" id="importFile" accept=".json"></label>
+            <button class="btn btn-ghost" id="btnTamper">演示篡改检测</button></div>
+        </div>
+        <div id="auditTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 答题准确率统计 -->
+    <section id="sec-accuracy" class="sec role-teacher">
+      <h2>⑦ 答题准确率统计</h2>
+      <p class="muted">按<b>已发布题目</b>与<b>学生答卷</b>实时汇聚:整体平均正确率、每题正确率与参与率、每名学生答题准确率排行、准确率分段分布,支持导出 CSV。准确率 = 答对题数 ÷ 已答题数(仅统计已提交答卷,重复提交已被拒)。</p>
+      <div id="accKpi" class="kpi-grid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="row between" style="margin:0 0 6px">
+            <h3 style="margin:0">各题正确率</h3>
+            <span id="accQBadge" class="hint"></span>
+          </div>
+          <div id="accQChart" class="chart"></div>
+          <div id="accQTable" class="table-wrap"></div>
+        </div>
+        <div class="card">
+          <div class="row between" style="margin:0 0 6px">
+            <h3 style="margin:0">准确率分段分布</h3>
+            <span id="accBandBadge" class="hint"></span>
+          </div>
+          <div id="accBands" class="chart"></div>
+          <div id="accInsight" class="hint"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="row between" style="margin:0 0 4px">
+          <h3 style="margin:0">学生答题准确率排行</h3>
+          <div>
+            <button class="btn" id="btnRefreshAcc">刷新</button>
+            <button class="btn btn-sub" id="btnExportAcc">导出准确率 CSV</button>
+          </div>
+        </div>
+        <div id="accTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- 设置 -->
+    <section id="sec-settings" class="sec role-teacher">
+      <h2>⑧ 系统设置</h2>
+      <div class="two-col">
+        <div class="card">
+          <h3>教师鉴权(替代明文口令)</h3>
+          <div id="authState" class="hint"></div>
+          <div id="initArea" class="row">
+            <input type="password" id="initPwd" placeholder="首次设置教师口令(≥6位)">
+            <button class="btn" id="btnInitPwd">设置口令</button>
+          </div>
+          <div class="row">
+            <input type="password" id="loginPwd" placeholder="教师口令">
+            <button class="btn btn-primary" id="btnLogin">登录</button>
+            <div id="logoutArea" style="display:none"><button class="btn btn-ghost" id="btnLogout">退出</button></div>
+          </div>
+          <p class="hint">前端仅存派生哈希 + 随机盐,会话 30 分钟有效;生产须服务端签发并 HTTPS。发布签到方式、发布题目等敏感操作均需教师登录。</p>
+        </div>
+        <div class="card">
+          <h3>云端同步(mock)</h3>
+          <div id="cloudStatus" class="hint"></div>
+          <div class="row">
+            <button class="btn" id="btnToggleOffline">模拟断线 / 恢复</button>
+          </div>
+          <p class="hint">消息带 msgId 去重 + seq 增量游标 + 指数退避重连。断线期间可发弹幕验证去重与恢复。</p>
+          <h3>学生身份</h3>
+          <div class="row">
+            <input id="sidInput" placeholder="输入本人学号">
+            <button class="btn" id="btnSetSid">设置</button>
+          </div>
+          <p class="hint">当前学号:<b id="studentSidLabel">(未设置)</b></p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">ClassFlow v2.7 · 信息系统分析与设计期末上机 · 本地 mock 演示版</footer>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/**
+ * util.js —— 通用工具层
+ * 衔接 v1.0:保持纯前端、零依赖、可直接在浏览器 <script> 引入。
+ * 全局命名空间 CF.util
+ */
+(function (global) {
+  'use strict';
+
+  var CF = global.CF = global.CF || {};
+
+  function uid(prefix) {
+    prefix = prefix || 'id';
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function now() {
+    return new Date().toISOString();
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return '-';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    return d.toLocaleString('zh-CN', { hour12: false });
+  }
+
+  function escapeHtml(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /**
+   * 同步 FNV-1a 32bit 哈希(演示级完整性校验)。
+   * 注意:教学原型用它做"篡改可见"的审计链演示;
+   * 生产环境应替换为服务端 HMAC-SHA256 并由服务端保管密钥(见 D3/D4)。
+   */
+  function fnv1a(str) {
+    var h = 0x811c9dc5;
+    str = String(str);
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0;
+    }
+    return ('00000000' + h.toString(16)).slice(-8);
+  }
+
+  /** 简单口令派生(演示级)。生产必须服务端 PBKDF2/argon2 + 盐。 */
+  function weakDerive(pass, salt) {
+    return fnv1a(fnv1a(pass + '|' + salt) + '|isad-cf-v2');
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function download(filename, text, mime) {
+    var blob = new Blob([text], { type: mime || 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 0);
+  }
+
+  function parseCSVLine(line) {
+    // 支持带引号字段与转义双引号
+    var out = [], cur = '', inQ = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line[i];
+      if (c === '"') {
+        if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQ = !inQ;
+      } else if (c === ',' && !inQ) {
+        out.push(cur); cur = '';
+      } else {
+        cur += c;
+      }
+    }
+    out.push(cur);
+    return out.map(function (x) { return x.trim(); });
+  }
+
+  function parseDelimited(text) {
+    text = String(text || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    var lines = text.split('\n').filter(function (l) { return l.trim() !== ''; });
+    if (!lines.length) return [];
+    var sep = ',';
+    if (lines[0].indexOf('\t') > -1) sep = '\t';
+    else if (lines[0].indexOf(',') === -1 && lines[0].indexOf(';') > -1) sep = ';';
+    return lines.map(function (line) {
+      return sep === ',' ? parseCSVLine(line) : line.split(sep).map(function (x) { return x.trim(); });
+    });
+  }
+
+  CF.util = {
+    uid: uid, now: now, fmtTime: fmtTime, escapeHtml: escapeHtml,
+    fnv1a: fnv1a, weakDerive: weakDerive, deepClone: deepClone,
+    download: download, parseDelimited: parseDelimited
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * store.js —— 持久化 + 可审计事件日志(哈希链)
+ *
+ * 优化点(v1.0 缺陷对应):
+ *  - v1.0 考勤状态仅存 localStorage、换设备丢失、无法审计。
+ *  - v2.0 把"业务状态"和"过程事件"分离:状态存 CF_STATE,事件追加到
+ *    append-only 的 CF_AUDIT 哈希链;每条事件含 prevHash/hash,可离线校验篡改。
+ *  - 提供导出/导入,便于把课堂过程记录回写仓库(本原型只导出,不写生产库)。
+ *
+ * 全局命名空间 CF.store
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util;
+
+  var K_STATE = 'CF_STATE_V2';
+  var K_AUDIT = 'CF_AUDIT_V2';
+  var K_META = 'CF_META_V2';
+  var GENESIS = '00000000';
+
+  function read(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function write(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  function getState() {
+    return read(K_STATE, {
+      roster: [],          // 校验后的名单
+      attendance: {},      // { sid: { status, note, updatedAt, actor } }
+      questions: [],       // 已发布题目
+      answers: {},         // { qid: { [sid]: {answer, at, token} } }
+      danmaku: [],
+      settings: {
+        teacherPwdHash: '',      // 派生口令哈希(演示级)
+        teacherSalt: 'isad2026',
+        sidPattern: '^\\d{8,14}$',
+        majorRequired: true,
+        cloudMode: 'mock'        // mock | offline —— 绝不指向生产
+      }
+    });
+  }
+
+  function saveState(next) { write(K_STATE, next); return next; }
+
+  function getAudit() { return read(K_AUDIT, []); }
+
+  /**
+   * 追加一条审计事件,形成哈希链:
+   *   payload = seq|at|actor|role|action|target|detail
+   *   hash    = fnv1a(prevHash + '|' + payload)
+   */
+  function appendAudit(evt) {
+    var chain = getAudit();
+    var prev = chain.length ? chain[chain.length - 1].hash : GENESIS;
+    var rec = {
+      seq: chain.length + 1,
+      at: u.now(),
+      actor: evt.actor || 'system',
+      role: evt.role || 'unknown',
+      action: evt.action || 'unknown',
+      target: evt.target || '',
+      detail: evt.detail || {}
+    };
+    var payload = [rec.seq, rec.at, rec.actor, rec.role, rec.action, rec.target,
+      JSON.stringify(rec.detail)].join('|');
+    rec.prevHash = prev;
+    rec.hash = u.fnv1a(prev + '|' + payload);
+    chain.push(rec);
+    write(K_AUDIT, chain);
+    return rec;
+  }
+
+  /** 校验哈希链完整性:返回 {ok, brokenAt, reason} */
+  function verifyAudit() {
+    var chain = getAudit();
+    var prev = GENESIS;
+    for (var i = 0; i < chain.length; i++) {
+      var r = chain[i];
+      var payload = [r.seq, r.at, r.actor, r.role, r.action, r.target,
+        JSON.stringify(r.detail)].join('|');
+      var expect = u.fnv1a(prev + '|' + payload);
+      if (r.seq !== i + 1) return { ok: false, brokenAt: i + 1, reason: '序号不连续' };
+      if (r.prevHash !== prev) return { ok: false, brokenAt: i + 1, reason: '前序哈希不匹配' };
+      if (r.hash !== expect) return { ok: false, brokenAt: i + 1, reason: '记录被篡改' };
+      prev = r.hash;
+    }
+    return { ok: true, brokenAt: null, reason: '', count: chain.length };
+  }
+
+  function exportBundle() {
+    return {
+      schema: 'isad-classflow-audit/2.0',
+      exportedAt: u.now(),
+      state: getState(),
+      audit: getAudit(),
+      integrity: verifyAudit()
+    };
+  }
+
+  function importBundle(obj) {
+    if (!obj || obj.schema !== 'isad-classflow-audit/2.0') throw new Error('不支持的审计包格式');
+    if (obj.state) write(K_STATE, obj.state);
+    if (Array.isArray(obj.audit)) write(K_AUDIT, obj.audit);
+    return verifyAudit();
+  }
+
+  function resetAll() {
+    localStorage.removeItem(K_STATE);
+    localStorage.removeItem(K_AUDIT);
+    localStorage.removeItem(K_META);
+  }
+
+  CF.store = {
+    getState: getState, saveState: saveState,
+    getAudit: getAudit, appendAudit: appendAudit, verifyAudit: verifyAudit,
+    exportBundle: exportBundle, importBundle: importBundle, resetAll: resetAll
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * roster-data.js —— 默认载入的真实《学生记分册》名单(75 人)
+ * 仅用于本地演示,页面打开即显示学生姓名与学号;不含任何云端写入。
+ */
+(function(global){
+  global.CF = global.CF || {};
+  global.CF.DEFAULT_ROSTER = [
+  {
+    "sid": "2303408050",
+    "name": "李美琪",
+    "major": "信息资源管理",
+    "className": "社23信息管理"
+  },
+  {
+    "sid": "2403408025",
+    "name": "胡敏",
+    "major": "档案学",
+    "className": "社24档案学"
+  },
+  {
+    "sid": "2441502005",
+    "name": "徐吉涛",
+    "major": "信息资源管理",
+    "className": "社24信息管理"
+  },
+  {
+    "sid": "2502402033",
+    "name": "张辰宇",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2502404015",
+    "name": "赫然·斗漫呢",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408001",
+    "name": "顾家僖",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408002",
+    "name": "窦玮琦",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408003",
+    "name": "吴思逸",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408004",
+    "name": "龚思浓",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408005",
+    "name": "王思怡",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408006",
+    "name": "陆雯宇",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408007",
+    "name": "王小予",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408008",
+    "name": "徐鸿影",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408009",
+    "name": "李明媛",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408010",
+    "name": "张奕涵",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408011",
+    "name": "姜均亿",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408012",
+    "name": "王耀主",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408013",
+    "name": "郭晓晗",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408014",
+    "name": "丁燕楠",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408015",
+    "name": "江翊宁",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408016",
+    "name": "唐嘉卓",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408017",
+    "name": "周振豪",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408018",
+    "name": "蔡可欣",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408019",
+    "name": "夏薇",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408020",
+    "name": "闫玉菲",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408021",
+    "name": "罗琳",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408022",
+    "name": "肖昳霖",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408024",
+    "name": "江文欣",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408025",
+    "name": "刘雨霏",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408026",
+    "name": "王檬缘",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408027",
+    "name": "甘宇涵",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408028",
+    "name": "李子妍",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408029",
+    "name": "王宇",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408030",
+    "name": "王思彤",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408031",
+    "name": "俞思文",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408032",
+    "name": "成塘",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408033",
+    "name": "何梓萱",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408034",
+    "name": "胡佳宁",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408035",
+    "name": "董润叶",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408036",
+    "name": "王晨雨",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408037",
+    "name": "曹蕊",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408038",
+    "name": "高梓涵",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408039",
+    "name": "顾问",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408040",
+    "name": "周倩颖",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408041",
+    "name": "艾克代·艾麦提",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408043",
+    "name": "周煜莹",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408044",
+    "name": "顾金昊",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408045",
+    "name": "李沁婷",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408046",
+    "name": "谢礼翰",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408047",
+    "name": "瞿李睿",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408049",
+    "name": "王妍佳",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408050",
+    "name": "胡圆圆",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408051",
+    "name": "沈慧",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408052",
+    "name": "瞿欣媛",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408053",
+    "name": "武晨雨",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408054",
+    "name": "华本源",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408055",
+    "name": "魏佳琪",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408056",
+    "name": "陆伊琳",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408057",
+    "name": "于溪语",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408058",
+    "name": "赵奕佳",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408059",
+    "name": "王天岑",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408060",
+    "name": "王语嫣",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408061",
+    "name": "杨纯淳",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408062",
+    "name": "邢杜鑫",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408063",
+    "name": "周爱凡",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408064",
+    "name": "林玮辰",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408065",
+    "name": "李可玥",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408066",
+    "name": "王争帅",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2503408067",
+    "name": "熊梓淇",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408068",
+    "name": "嘎松卓玛",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408069",
+    "name": "贵桑德吉",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2503408070",
+    "name": "张力文",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2504408016",
+    "name": "王涛",
+    "major": "档案学",
+    "className": "社25档案学"
+  },
+  {
+    "sid": "2541403006",
+    "name": "俞楷锋",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  },
+  {
+    "sid": "2548403007",
+    "name": "戴欣阳",
+    "major": "信息资源管理",
+    "className": "社25信息管理"
+  }
+];
+})(window);
+
+</script>
+<script>
+/**
+ * auth.js —— 教师身份鉴权(替代 v1.0 前端明文口令 isad-teacher-2026)
+ *
+ * 优化点:
+ *  1) 不再硬编码明文口令;首次运行要求设置口令,存储的是派生哈希 + 随机盐。
+ *  2) 登录成功后签发带时效的会话令牌(sessionToken),所有敏感操作校验令牌。
+ *  3) 连续失败锁定,防暴力试探。
+ *  4) 明确边界:前端鉴权仅用于教学演示,真实系统必须服务端签发 JWT/会话并 HTTPS。
+ *
+ * 全局命名空间 CF.auth
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var K_SESSION = 'CF_SESSION_V2';
+  var K_FAILS = 'CF_FAILS_V2';
+  var MAX_FAILS = 5;
+  var TTL = 30 * 60 * 1000; // 30 分钟
+
+  function settings() { return store.getState().settings; }
+
+  function isInitialized() {
+    return !!(settings().teacherPwdHash);
+  }
+
+  function initPassword(pwd) {
+    if (!pwd || pwd.length < 6) return { ok: false, msg: '口令至少 6 位' };
+    var s = settings();
+    var salt = u.uid('salt').slice(0, 12);
+    s.teacherSalt = salt;
+    s.teacherPwdHash = u.weakDerive(pwd, salt);
+    var st = store.getState(); st.settings = s; store.saveState(st);
+    store.appendAudit({ actor: 'setup', role: 'system', action: 'TEACHER_PWD_INIT', target: 'settings' });
+    return { ok: true, msg: '教师口令已设置(仅存派生哈希)' };
+  }
+
+  function login(pwd) {
+    var s = settings();
+    var fails = Number(localStorage.getItem(K_FAILS) || 0);
+    if (fails >= MAX_FAILS) return { ok: false, msg: '失败次数过多,请先重置锁定计数' };
+    if (!s.teacherPwdHash) return { ok: false, msg: '尚未初始化教师口令' };
+    if (u.weakDerive(pwd, s.teacherSalt) !== s.teacherPwdHash) {
+      localStorage.setItem(K_FAILS, String(fails + 1));
+      store.appendAudit({ actor: 'unknown', role: 'unknown', action: 'LOGIN_FAIL', target: 'teacher' });
+      return { ok: false, msg: '口令错误(剩余 ' + (MAX_FAILS - fails - 1) + ' 次)' };
+    }
+    localStorage.removeItem(K_FAILS);
+    var token = u.uid('tok');
+    localStorage.setItem(K_SESSION, JSON.stringify({ token: token, at: Date.now(), role: 'teacher' }));
+    store.appendAudit({ actor: 'teacher', role: 'teacher', action: 'LOGIN_OK', target: 'teacher' });
+    return { ok: true, token: token, msg: '登录成功' };
+  }
+
+  /** 敏感操作前调用;返回 true/false */
+  function requireTeacher() {
+    try {
+      var ses = JSON.parse(localStorage.getItem(K_SESSION) || 'null');
+      if (!ses || ses.role !== 'teacher') return false;
+      if (Date.now() - ses.at > TTL) { logout(); return false; }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function logout() {
+    localStorage.removeItem(K_SESSION);
+    store.appendAudit({ actor: 'teacher', role: 'teacher', action: 'LOGOUT', target: 'teacher' });
+  }
+
+  function resetFails() { localStorage.removeItem(K_FAILS); }
+
+  CF.auth = {
+    isInitialized: isInitialized, initPassword: initPassword, login: login,
+    requireTeacher: requireTeacher, logout: logout, resetFails: resetFails
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * checktask.js —— 教师端「发布签到方式」任务模块
+ *
+ * 设计要点:
+ *  1) 签到方式由教师发布:普通签到 / 签到码签到 / 限时抢签,可设标题与有效时长(0=不限时)。
+ *  2) 同一时刻仅允许一个进行中任务:发布新任务自动结束旧任务(closedBy: superseded),避免学生混淆。
+ *  3) 学生端只能按当前任务要求签到:签到码方式须输入 4 位签到码;限时任务超时即失效。
+ *  4) 每任务每学生独立记录 inAt/outAt,任务发布/结束均写审计链(CHECKTASK_PUBLISH / CHECKTASK_CLOSE)。
+ *
+ * 全局命名空间 CF.checktask
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var KINDS = {
+    normal: { key: 'normal', label: '普通签到', desc: '学生点击即可签到;可设有效时长(0=不限时)' },
+    code:   { key: 'code',   label: '签到码签到', desc: '学生须输入教师公布的 4 位签到码,防代签' },
+    timed:  { key: 'timed',  label: '限时抢签', desc: '须在指定秒数内完成签到,超时自动关闭' }
+  };
+
+  function tasks() {
+    var st = store.getState();
+    st.checkinTasks = st.checkinTasks || [];
+    return st.checkinTasks;
+  }
+  function saveTasks(list) {
+    var st = store.getState();
+    st.checkinTasks = list;
+    store.saveState(st);
+  }
+  function logs() {
+    var st = store.getState();
+    st.checkinLogs = st.checkinLogs || {};
+    return st.checkinLogs;
+  }
+  function saveLogs(l) {
+    var st = store.getState();
+    st.checkinLogs = l;
+    store.saveState(st);
+  }
+
+  function get(tid) {
+    return tasks().filter(function (t) { return t.tid === tid; })[0] || null;
+  }
+
+  function kindLabel(kind) {
+    return (KINDS[kind] || KINDS.normal).label;
+  }
+
+  /** 任务状态:active | closed(教师/新任务结束) | expired(限时超时) */
+  function statusOf(t) {
+    if (!t) return 'none';
+    if (t.closedAt) return 'closed';
+    if (t.deadline && Date.now() > new Date(t.deadline).getTime()) return 'expired';
+    return 'active';
+  }
+
+  function remainingSec(t) {
+    if (!t || !t.deadline) return null;
+    return Math.max(0, Math.floor((new Date(t.deadline).getTime() - Date.now()) / 1000));
+  }
+
+  /** 当前进行中的任务(最新发布的一个) */
+  function active() {
+    var list = tasks().filter(function (t) { return statusOf(t) === 'active'; });
+    list.sort(function (a, b) {
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
+    return list[0] || null;
+  }
+
+  /**
+   * 发布签到方式
+   * opts: { kind, title, durationSec, code }
+   */
+  function publish(opts, actor) {
+    opts = opts || {};
+    var kind = KINDS[opts.kind] ? opts.kind : 'normal';
+    var nowMs = Date.now();
+    var title = String(opts.title || '').trim();
+    if (!title) {
+      var d = new Date(nowMs);
+      title = '课堂签到 · ' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2) +
+        ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    }
+    var durationSec = Number(opts.durationSec);
+    if (!isFinite(durationSec) || durationSec < 0) durationSec = 0;
+    if (kind === 'timed') {
+      if (durationSec < 10 || durationSec > 3600) {
+        return { ok: false, msg: '限时抢签时长须为 10~3600 秒' };
+      }
+    } else {
+      if (durationSec > 0 && durationSec < 10) return { ok: false, msg: '有效时长不能少于 10 秒(0 表示不限时)' };
+      if (durationSec > 7200) return { ok: false, msg: '有效时长最多 7200 秒' };
+    }
+
+    var code = '';
+    if (kind === 'code') {
+      code = String(opts.code || '').trim();
+      if (code && !/^\d{4}$/.test(code)) return { ok: false, msg: '签到码须为 4 位数字' };
+      if (!code) code = String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    var list = tasks();
+    // 同一时刻只保留一个进行中任务
+    list.forEach(function (t) {
+      if (statusOf(t) === 'active') {
+        t.closedAt = new Date(nowMs).toISOString();
+        t.closedBy = 'superseded';
+      }
+    });
+
+    var task = {
+      tid: u.uid('ct'), kind: kind, title: title, code: code,
+      durationSec: durationSec,
+      createdAt: new Date(nowMs).toISOString(),
+      deadline: durationSec > 0 ? new Date(nowMs + durationSec * 1000).toISOString() : null,
+      closedAt: null, closedBy: '', actor: actor || 'teacher'
+    };
+    list.push(task);
+    saveTasks(list);
+    store.appendAudit({
+      actor: task.actor, role: 'teacher', action: 'CHECKTASK_PUBLISH', target: task.tid,
+      detail: {
+        kind: kind, title: title, durationSec: durationSec,
+        hasCode: !!code, deadline: task.deadline
+      }
+    });
+    return {
+      ok: true, task: task,
+      msg: '已发布「' + kindLabel(kind) + '」' + (code ? ',签到码 ' + code + ',请向学生公布' : '')
+    };
+  }
+
+  /** 结束任务 */
+  function close(tid, actor) {
+    var list = tasks();
+    var t = list.filter(function (x) { return x.tid === tid; })[0];
+    if (!t) return { ok: false, msg: '任务不存在' };
+    if (statusOf(t) !== 'active') return { ok: false, msg: '任务已结束' };
+    t.closedAt = new Date().toISOString();
+    t.closedBy = actor || 'teacher';
+    saveTasks(list);
+    store.appendAudit({
+      actor: actor || 'teacher', role: 'teacher', action: 'CHECKTASK_CLOSE', target: tid,
+      detail: { title: t.title, kind: t.kind }
+    });
+    return { ok: true, msg: '已结束本次签到任务' };
+  }
+
+  /** 任务签到记录 { sid: { inAt, outAt, kind, title, codeOk } } */
+  function recordsOf(tid) {
+    var l = logs();
+    return l[tid] || {};
+  }
+  function recordOf(tid, sid) {
+    if (!tid || !sid) return null;
+    return recordsOf(tid)[sid] || null;
+  }
+  function saveRecord(tid, sid, rec) {
+    var l = logs();
+    l[tid] = l[tid] || {};
+    l[tid][sid] = rec;
+    saveLogs(l);
+  }
+
+  /** 任务参与情况 */
+  function participants(tid) {
+    var recs = recordsOf(tid);
+    var inC = 0, outC = 0;
+    Object.keys(recs).forEach(function (sid) {
+      if (recs[sid].inAt) inC++;
+      if (recs[sid].outAt) outC++;
+    });
+    return {
+      checkedIn: inC, checkedOut: outC,
+      total: (store.getState().roster || []).length
+    };
+  }
+
+  CF.checktask = {
+    KINDS: KINDS, tasks: tasks, get: get, active: active,
+    kindLabel: kindLabel, statusOf: statusOf, remainingSec: remainingSec,
+    publish: publish, close: close,
+    recordsOf: recordsOf, recordOf: recordOf, saveRecord: saveRecord,
+    participants: participants
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * score.js —— 平时分(过程性考核积分)模块
+ *
+ * 设计要点:
+ *  1) 平时分由过程事件累加而来:签到 / 签退 / 课堂答题 / 随堂练习 / 弹幕互动 / 教师调整。
+ *  2) 每一项都有唯一 refId 防重复计分,按日上限防刷分(如弹幕每日 3 条、练习每日 4 题)。
+ *  3) 满分 100 分封顶;所有计分与调整写入 append-only 审计链(SCORE_AWARD / SCORE_ADJUST),
+ *     学生端可查本人明细,教师端可看全班排行/分项并导出 CSV。
+ *
+ * 全局命名空间 CF.score
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var CAP = 100;
+
+  var RULES = {
+    checkin:  { key: 'checkin',  label: '课堂签到', points: 2, desc: '每次教师发布的签到任务完成签到 +2(每任务一次)' },
+    checkout: { key: 'checkout', label: '课堂签退', points: 1, desc: '每次签到任务后完成签退 +1(每任务一次)' },
+    answer:   { key: 'answer',   label: '课堂答题', points: 1, bonus: 2, desc: '提交答卷 +1,回答正确再 +2' },
+    practice: { key: 'practice', label: '随堂练习', points: 1, bonus: 2, dailyCap: 4, desc: '每题 +1,答对再 +2(每日 4 题)' },
+    danmaku:  { key: 'danmaku',  label: '弹幕互动', points: 1, dailyCap: 3, desc: '发送弹幕 +1(每日上限 3 条)' },
+    adjust:   { key: 'adjust',   label: '教师调整', points: 0, desc: '教师依据课堂表现加/减分(需填写原因)' }
+  };
+  var ORDER = ['checkin', 'checkout', 'answer', 'practice', 'danmaku', 'adjust'];
+
+  function dayOf(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function today() { return dayOf(new Date().toISOString()); }
+
+  function roster() { return store.getState().roster || []; }
+  function inRoster(sid) {
+    return roster().some(function (r) { return r.sid === sid; });
+  }
+  function nameOf(sid) {
+    var r = roster().filter(function (x) { return x.sid === sid; })[0];
+    return r ? r.name : '';
+  }
+
+  function ledger() {
+    var st = store.getState();
+    st.scoreLedger = st.scoreLedger || [];
+    return st.scoreLedger;
+  }
+  function saveLedger(list) {
+    var st = store.getState();
+    st.scoreLedger = list;
+    store.saveState(st);
+  }
+  function ledgerFor(sid) {
+    return ledger().filter(function (e) { return e.sid === sid; });
+  }
+
+  /** 平时分总分(封顶 100,不为负) */
+  function total(sid) {
+    var sum = ledgerFor(sid).reduce(function (n, e) { return n + Number(e.points || 0); }, 0);
+    if (sum < 0) sum = 0;
+    return Math.min(CAP, sum);
+  }
+
+  /** 分项统计 {rule:{count,points}} */
+  function breakdown(sid) {
+    var b = {};
+    ORDER.forEach(function (k) { b[k] = { count: 0, points: 0 }; });
+    ledgerFor(sid).forEach(function (e) {
+      var k = b[e.rule] ? e.rule : 'adjust';
+      b[k].count++;
+      b[k].points += Number(e.points || 0);
+    });
+    return b;
+  }
+
+  /**
+   * 计分:award(sid, rule, refId, {correct, note})
+   *  - refId 唯一:同一事件重复调用只计一次
+   *  - 按日上限、满分上限均拦截
+   */
+  function award(sid, rule, refId, opts) {
+    opts = opts || {};
+    var def = RULES[rule];
+    if (!def || rule === 'adjust') return { ok: false, msg: '非法计分项' };
+    if (!sid || !inRoster(sid)) return { ok: false, msg: '学号不在名单中,不计平时分' };
+    var list = ledger();
+    if (refId && list.some(function (e) { return e.refId === refId; })) {
+      return { ok: false, msg: '该计分项已记录,不重复计分' };
+    }
+    var day = today();
+    if (def.dailyCap) {
+      var cnt = list.filter(function (e) {
+        return e.sid === sid && e.rule === rule && dayOf(e.at) === day;
+      }).length;
+      if (cnt >= def.dailyCap) return { ok: false, msg: def.label + '今日已达上限' };
+    }
+    if (total(sid) >= CAP) return { ok: false, msg: '平时分已达满分 ' + CAP };
+
+    var pts = def.points + (opts.correct && def.bonus ? def.bonus : 0);
+    var entry = {
+      id: u.uid('sc'), sid: sid, rule: rule, label: def.label,
+      points: pts, refId: refId || u.uid('ref'), at: u.now(),
+      note: opts.note || (opts.correct ? '回答正确' : ''),
+      actor: opts.actor || sid
+    };
+    list.push(entry);
+    saveLedger(list);
+    var t = total(sid);
+    store.appendAudit({
+      actor: entry.actor, role: rule === 'adjust' ? 'teacher' : 'student',
+      action: 'SCORE_AWARD', target: sid,
+      detail: { rule: rule, refId: entry.refId, points: pts, note: entry.note, total: t }
+    });
+    return { ok: true, points: pts, total: t, entry: entry, msg: def.label + ' +' + pts + ' 分' };
+  }
+
+  /** 教师手动调整(加/减分,必填原因) */
+  function adjust(sid, points, note, actor) {
+    points = Number(points);
+    note = String(note || '').trim();
+    if (!sid || !inRoster(sid)) return { ok: false, msg: '学号不在班级名单中' };
+    if (!isFinite(points) || points === 0 || Math.floor(points) !== points) {
+      return { ok: false, msg: '调整分值须为非零整数' };
+    }
+    if (points > 20 || points < -20) return { ok: false, msg: '单次调整范围 -20 ~ +20 分' };
+    if (!note) return { ok: false, msg: '请填写调整原因(审计留痕)' };
+    if (points < 0 && total(sid) + points < 0) return { ok: false, msg: '扣减后平时分不能为负' };
+    if (points > 0 && total(sid) >= CAP) return { ok: false, msg: '平时分已达满分 ' + CAP };
+
+    var id = u.uid('sc');
+    var entry = {
+      id: id, sid: sid, rule: 'adjust', label: '教师调整',
+      points: points, refId: 'adjust:' + id, at: u.now(),
+      note: note, actor: actor || 'teacher'
+    };
+    var list = ledger();
+    list.push(entry);
+    saveLedger(list);
+    var t = total(sid);
+    store.appendAudit({
+      actor: entry.actor, role: 'teacher', action: 'SCORE_ADJUST', target: sid,
+      detail: { points: points, note: note, total: t }
+    });
+    return { ok: true, points: points, total: t, entry: entry,
+      msg: nameOf(sid) + ' 平时分 ' + (points > 0 ? '+' : '') + points + ' → ' + t };
+  }
+
+  /** 单人汇总 */
+  function summary(sid) {
+    var t = total(sid);
+    return {
+      sid: sid, name: nameOf(sid) || '(不在名单)',
+      total: t, cap: CAP, percent: t,
+      count: ledgerFor(sid).length,
+      breakdown: breakdown(sid),
+      rank: ranking().filter(function (x) { return x.sid === sid; })[0].rank
+    };
+  }
+
+  /** 全班排行(按总分降序,同分按学号升序) */
+  function ranking() {
+    var rows = roster().map(function (r) {
+      return { sid: r.sid, name: r.name, total: total(r.sid), breakdown: breakdown(r.sid) };
+    });
+    rows.sort(function (a, b) {
+      if (b.total !== a.total) return b.total - a.total;
+      return a.sid < b.sid ? -1 : (a.sid > b.sid ? 1 : 0);
+    });
+    rows.forEach(function (x, i) { x.rank = i + 1; });
+    return rows;
+  }
+
+  /** 班级平均分 / 满分人数 / 零分人数 */
+  function classStats() {
+    var rows = ranking();
+    if (!rows.length) return { avg: '0.0', max: 0, min: 0, full: 0, zero: 0, total: 0 };
+    var sum = rows.reduce(function (n, x) { return n + x.total; }, 0);
+    return {
+      avg: (sum / rows.length).toFixed(1),
+      max: rows[0].total,
+      min: rows[rows.length - 1].total,
+      full: rows.filter(function (x) { return x.total >= CAP; }).length,
+      zero: rows.filter(function (x) { return x.total === 0; }).length,
+      total: rows.length
+    };
+  }
+
+  /** 本人平时分明细行(最近在前) */
+  function detailRows(sid) {
+    return ledgerFor(sid).slice().reverse();
+  }
+
+  /** 规则说明 HTML */
+  function rulesHtml() {
+    return '<div class="rule-chips">' + ORDER.map(function (k) {
+      return '<span class="rule-chip"><b>' + RULES[k].label + '</b> ' + RULES[k].desc + '</span>';
+    }).join('') + '</div>';
+  }
+
+  /** 教师端全班平时分表 HTML */
+  function rowsHtml() {
+    var rows = ranking();
+    if (!rows.length) return '<p class="muted">暂无名单,无法统计平时分。</p>';
+    var html = '<table class="table"><thead><tr>' +
+      '<th>排名</th><th>学号</th><th>姓名</th><th class="num">签到</th><th class="num">签退</th><th class="num">答题</th>' +
+      '<th class="num">练习</th><th class="num">弹幕</th><th class="num">调整</th><th class="num">平时分</th></tr></thead><tbody>';
+    rows.forEach(function (x) {
+      var b = x.breakdown;
+      function cell(v) { return '<td class="num' + (v < 0 ? ' neg' : (v === 0 ? ' zero' : '')) + '">' + v + '</td>'; }
+      html += '<tr><td>' + (x.rank <= 3 ? '<span class="rank-badge top">' + x.rank + '</span>' :
+          '<span class="rank-badge">' + x.rank + '</span>') + '</td>' +
+        '<td>' + u.escapeHtml(x.sid) + '</td><td>' + u.escapeHtml(x.name) + '</td>' +
+        cell(b.checkin.points) + cell(b.checkout.points) + cell(b.answer.points) +
+        cell(b.practice.points) + cell(b.danmaku.points) + cell(b.adjust.points) +
+        '<td><div class="score-cell"><b>' + x.total + '</b>' +
+        '<div class="mini-track"><i style="width:' + x.total + '%"></i></div></div></td></tr>';
+    });
+    return html + '</tbody></table>';
+  }
+
+  /** 导出 CSV 文本(含 BOM 由调用方处理) */
+  function exportCsv() {
+    var rows = ranking();
+    var lines = ['排名,学号,姓名,签到,签退,答题,练习,弹幕,调整,平时分'];
+    rows.forEach(function (x) {
+      var b = x.breakdown;
+      lines.push([x.rank, x.sid, x.name, b.checkin.points, b.checkout.points, b.answer.points,
+        b.practice.points, b.danmaku.points, b.adjust.points, x.total].map(function (v) {
+        return '"' + String(v).replace(/"/g, '""') + '"';
+      }).join(','));
+    });
+    return lines.join('\n');
+  }
+
+  CF.score = {
+    CAP: CAP, RULES: RULES, ORDER: ORDER,
+    award: award, adjust: adjust, total: total, breakdown: breakdown,
+    summary: summary, ranking: ranking, classStats: classStats,
+    detailRows: detailRows, rulesHtml: rulesHtml, rowsHtml: rowsHtml, exportCsv: exportCsv
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * checkin.js —— 学生身份认证与签到 / 签退(学生端专属)
+ *
+ * v2.6 升级:
+ *  1) 学生用「学号 + 姓名」与已校验名单比对登录,签发带时效的学生会话。
+ *  2) 签到必须遵循教师端发布的最新签到任务(checktask.active):
+ *     - 无进行中任务 → 拒绝并提示等待教师发布签到方式;
+ *     - 签到码方式 → 必须输入正确的 4 位签到码(错误留痕 STUDENT_CHECKIN_FAIL);
+ *     - 限时方式 → 超时任务自动失效,无法签到;
+ *     - 每任务每学生只能签到一次,防代签、防重复。
+ *  3) 签退须先签到、当日未签退;签退同步回写任务记录与当日考勤汇总。
+ *  4) 签到 / 签退成功分别计入平时分(+2 / +1,见 score.js),与审计哈希链双留痕。
+ *
+ * 全局命名空间 CF.checkin
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var K_SESSION = 'CF_SESSION_STUDENT_V2';
+  var TTL = 30 * 60 * 1000; // 30 分钟
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function roster() { return store.getState().roster || []; }
+  function checkins() {
+    var st = store.getState();
+    st.checkins = st.checkins || {}; // { sid: { 'YYYY-MM-DD': { inAt, outAt, taskId, kind, title } } }
+    return st.checkins;
+  }
+  function saveCheckins(c) { var st = store.getState(); st.checkins = c; store.saveState(st); }
+
+  function checktask() { return CF.checktask; }
+  function score() { return CF.score; }
+
+  /** 学生登录:学号+姓名须与名单一致 */
+  function login(sid, name) {
+    sid = String(sid || '').trim();
+    name = String(name || '').trim();
+    if (!sid || !name) return { ok: false, msg: '请输入学号和姓名' };
+    var found = roster().filter(function (r) { return r.sid === sid; })[0];
+    if (!found) {
+      store.appendAudit({ actor: sid || 'unknown', role: 'student', action: 'STUDENT_LOGIN_FAIL',
+        target: sid, detail: { reason: 'SID_NOT_IN_ROSTER' } });
+      return { ok: false, msg: '学号不在班级名单中,请核对' };
+    }
+    if (found.name !== name) {
+      store.appendAudit({ actor: sid, role: 'student', action: 'STUDENT_LOGIN_FAIL',
+        target: sid, detail: { reason: 'NAME_MISMATCH' } });
+      return { ok: false, msg: '姓名与名单不符,请核对' };
+    }
+    var token = u.uid('stutok');
+    localStorage.setItem(K_SESSION, JSON.stringify({
+      token: token, sid: sid, name: name, at: Date.now(), role: 'student'
+    }));
+    store.appendAudit({ actor: sid, role: 'student', action: 'STUDENT_LOGIN_OK', target: sid,
+      detail: { name: name } });
+    return { ok: true, sid: sid, name: name, token: token, msg: '登录成功,欢迎 ' + name };
+  }
+
+  function logout() {
+    var cur = current();
+    if (cur) store.appendAudit({ actor: cur.sid, role: 'student', action: 'STUDENT_LOGOUT', target: cur.sid });
+    localStorage.removeItem(K_SESSION);
+  }
+
+  /** 当前有效学生会话(过期自动清除) */
+  function current() {
+    try {
+      var ses = JSON.parse(localStorage.getItem(K_SESSION) || 'null');
+      if (!ses || ses.role !== 'student') return null;
+      if (Date.now() - ses.at > TTL) { localStorage.removeItem(K_SESSION); return null; }
+      return ses;
+    } catch (e) { return null; }
+  }
+
+  function requireStudent() { return !!current(); }
+
+  function todayRecord(sid) {
+    var all = checkins()[sid];
+    return (all && all[today()]) || null;
+  }
+
+  /**
+   * 签到:仅本人、按教师发布的当前签到方式、每任务一次
+   * @param {string} sid 学号(必须等于会话学号)
+   * @param {string} [inputCode] 签到码方式时需传入 4 位签到码
+   */
+  function checkIn(sid, inputCode) {
+    var ses = current();
+    if (!ses) return { ok: false, msg: '请先登录学生账号' };
+    if (String(sid) !== ses.sid) return { ok: false, msg: '只能签到本人学号,禁止代签' };
+
+    var ct = checktask();
+    var task = ct.active();
+    if (!task) {
+      var last = ct.tasks().slice(-1)[0] || null;
+      store.appendAudit({ actor: sid, role: 'student', action: 'STUDENT_CHECKIN_FAIL', target: sid,
+        detail: { reason: 'NO_ACTIVE_TASK', lastTaskStatus: last ? ct.statusOf(last) : 'none' } });
+      return { ok: false, msg: '教师尚未发布进行中的签到任务,请等待教师发布签到方式' };
+    }
+
+    if (ct.recordOf(task.tid, sid)) {
+      return { ok: false, msg: '本次签到已完成,请勿重复签到' };
+    }
+
+    if (task.kind === 'code') {
+      var code = String(inputCode == null ? '' : inputCode).trim();
+      if (!code) return { ok: false, msg: '本次为签到码签到,请输入教师公布的 4 位签到码' };
+      if (code !== task.code) {
+        store.appendAudit({ actor: sid, role: 'student', action: 'STUDENT_CHECKIN_FAIL', target: task.tid,
+          detail: { reason: 'CODE_MISMATCH', kind: task.kind } });
+        return { ok: false, msg: '签到码错误,请核对教师公布的 4 位签到码' };
+      }
+    }
+
+    var at = u.now();
+    var d = today();
+    ct.saveRecord(task.tid, sid, {
+      inAt: at, outAt: null, kind: task.kind, title: task.title,
+      codeOk: task.kind === 'code' ? true : null
+    });
+
+    // 当日汇总镜像(考勤明细 / todayRecord 兼容)
+    var c = checkins();
+    if (!c[sid]) c[sid] = {};
+    c[sid][d] = { inAt: at, inStatus: '正常', outAt: null, outStatus: '',
+      taskId: task.tid, kind: task.kind, title: task.title };
+    saveCheckins(c);
+
+    // 同步考勤状态
+    var st = store.getState();
+    st.attendance = st.attendance || {};
+    st.attendance[sid] = { status: '正常', note: '学生签到(' + ct.kindLabel(task.kind) + ')',
+      updatedAt: at, actor: sid, date: d };
+    store.saveState(st);
+
+    // 计入平时分(每任务签到一次,防重复)
+    var sc = score() ? score().award(sid, 'checkin', 'checkin:' + task.tid + ':' + sid,
+      { note: ct.kindLabel(task.kind) + ' · ' + task.title }) : null;
+    var pts = sc && sc.ok ? sc.points : 0;
+
+    store.appendAudit({ actor: sid, role: 'student', action: 'STUDENT_CHECKIN', target: sid,
+      detail: { date: d, at: at, tid: task.tid, kind: task.kind, title: task.title,
+        score: pts, total: sc && sc.ok ? sc.total : undefined } });
+
+    return {
+      ok: true, record: c[sid][d], task: task, score: pts,
+      msg: '签到成功(' + u.fmtTime(at) + ')' + (pts ? ' · 平时分 +' + pts : '')
+    };
+  }
+
+  /** 签退:须先签到、当日未签退;同步回写任务记录并计入平时分 +1 */
+  function checkOut(sid) {
+    var ses = current();
+    if (!ses) return { ok: false, msg: '请先登录学生账号' };
+    if (String(sid) !== ses.sid) return { ok: false, msg: '只能签退本人学号,禁止代签' };
+    var c = checkins();
+    var d = today();
+    var rec = c[sid] && c[sid][d];
+    if (!rec || !rec.inAt) return { ok: false, msg: '尚未签到,不能签退' };
+    if (rec.outAt) return { ok: false, msg: '今日已签退,请勿重复签退' };
+    var at = u.now();
+    rec.outAt = at;
+    rec.outStatus = '正常';
+    c[sid][d] = rec;
+    saveCheckins(c);
+
+    var ct = checktask();
+    if (rec.taskId && ct) {
+      var log = ct.recordOf(rec.taskId, sid) || { inAt: rec.inAt, kind: rec.kind, title: rec.title };
+      log.outAt = at;
+      ct.saveRecord(rec.taskId, sid, log);
+    }
+
+    var sc = score() ? score().award(sid, 'checkout', 'checkout:' + (rec.taskId || d) + ':' + sid,
+      { note: rec.title || '课堂签退' }) : null;
+    var pts = sc && sc.ok ? sc.points : 0;
+
+    store.appendAudit({ actor: sid, role: 'student', action: 'STUDENT_CHECKOUT', target: sid,
+      detail: { date: d, at: at, tid: rec.taskId || '', score: pts } });
+
+    return {
+      ok: true, record: rec, score: pts,
+      msg: '签退成功(' + u.fmtTime(at) + ')' + (pts ? ' · 平时分 +' + pts : '')
+    };
+  }
+
+  /** 全班签到签退汇总(教师端,按当日) */
+  function summary() {
+    var d = today(), c = checkins();
+    var r = roster();
+    var checkedIn = 0, checkedOut = 0;
+    r.forEach(function (s) {
+      var rec = c[s.sid] && c[s.sid][d];
+      if (rec && rec.inAt) checkedIn++;
+      if (rec && rec.outAt) checkedOut++;
+    });
+    return { total: r.length, date: d, checkedIn: checkedIn, checkedOut: checkedOut,
+      notCheckedIn: r.length - checkedIn };
+  }
+
+  /** 全班签到签退明细表(教师端,按当日) */
+  function rowsHtml() {
+    var d = today(), c = checkins(), r = roster();
+    if (!r.length) return '<p class="muted">暂无名单</p>';
+    var ct = checktask();
+    var html = '<table class="table"><thead><tr><th>学号</th><th>姓名</th><th>签到方式</th>' +
+      '<th>签到时间</th><th>签退时间</th><th>状态</th></tr></thead><tbody>';
+    r.forEach(function (s) {
+      var rec = c[s.sid] && c[s.sid][d];
+      var inT = rec && rec.inAt ? u.fmtTime(rec.inAt) : '-';
+      var outT = rec && rec.outAt ? u.fmtTime(rec.outAt) : '-';
+      var kindTxt = rec && rec.kind && ct ? ct.kindLabel(rec.kind) : '-';
+      var tag = rec && rec.outAt ? '<span class="tag ok">已签退</span>' :
+                rec && rec.inAt ? '<span class="tag ok">已签到</span>' :
+                '<span class="tag bad">未签到</span>';
+      html += '<tr><td>' + u.escapeHtml(s.sid) + '</td><td>' + u.escapeHtml(s.name) +
+        '</td><td>' + u.escapeHtml(kindTxt) + '</td><td>' + inT + '</td><td>' + outT +
+        '</td><td>' + tag + '</td></tr>';
+    });
+    return html + '</tbody></table>';
+  }
+
+  CF.checkin = {
+    login: login, logout: logout, current: current, requireStudent: requireStudent,
+    checkIn: checkIn, checkOut: checkOut, todayRecord: todayRecord,
+    summary: summary, rowsHtml: rowsHtml
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * attendance.js —— 考勤状态标记与过程审计
+ *
+ * 衔接 v1.0:openRoster()/rowsHtml() 的状态集合保持一致:
+ *   正常 / 请假 / 缺勤 / 迟到 / 早退 / 其他
+ * 优化点:
+ *  1) 每次标记同时写入 CF_STATE(当前状态)+ CF_AUDIT(过程事件哈希链)。
+ *  2) 同一学号同日重复修改也会留痕,形成可审计的课堂过程记录。
+ *  3) 统计出勤率/异常率。
+ *
+ * 全局命名空间 CF.attendance
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var STATUS = ['正常', '请假', '缺勤', '迟到', '早退', '其他'];
+  var ABNORMAL = ['缺勤', '迟到', '早退'];
+
+  function today() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  /** 标记/修改考勤;who 为操作者角色 teacher|student */
+  function mark(sid, status, note, actor, role) {
+    if (STATUS.indexOf(status) < 0) return { ok: false, msg: '非法状态' };
+    var st = store.getState();
+    var student = (st.roster || []).filter(function (r) { return r.sid === sid; })[0];
+    if (!student) return { ok: false, msg: '学号不在名单中:' + sid };
+    st.attendance = st.attendance || {};
+    var prev = st.attendance[sid];
+    st.attendance[sid] = {
+      status: status, note: note || '', updatedAt: u.now(),
+      actor: actor || role || 'unknown', date: today()
+    };
+    store.saveState(st);
+    store.appendAudit({
+      actor: actor || role || 'unknown', role: role || 'unknown',
+      action: prev ? 'ATTENDANCE_UPDATE' : 'ATTENDANCE_SET', target: sid,
+      detail: { name: student.name, from: prev ? prev.status : null, to: status, note: note || '' }
+    });
+    return { ok: true, msg: student.name + ' → ' + status };
+  }
+
+  function get(sid) {
+    var st = store.getState();
+    return (st.attendance || {})[sid] || null;
+  }
+
+  /** 考勤汇总:应到、实到、各类计数、出勤率 */
+  function summary() {
+    var st = store.getState();
+    var roster = st.roster || [];
+    var att = st.attendance || {};
+    var counts = {};
+    STATUS.forEach(function (s) { counts[s] = 0; });
+    roster.forEach(function (r) {
+      var a = att[r.sid];
+      if (a && counts[a.status] != null) counts[a.status]++;
+    });
+    var abnormal = ABNORMAL.reduce(function (n, s) { return n + counts[s]; }, 0);
+    return {
+      total: roster.length,
+      counts: counts,
+      abnormal: abnormal,
+      attendanceRate: roster.length ? ((roster.length - counts['缺勤']) / roster.length * 100).toFixed(1) : '0.0',
+      unmarked: roster.filter(function (r) { return !att[r.sid]; }).length
+    };
+  }
+
+  /** 渲染名单考勤表(替代 v1.0 rowsHtml) */
+  function rowsHtml() {
+    var st = store.getState();
+    var roster = st.roster || [];
+    if (!roster.length) return '<p class="muted">暂无班级名单数据。</p>';
+    var html = '<table class="table"><thead><tr><th>学号</th><th>姓名</th><th>专业</th><th>状态</th><th>备注</th></tr></thead><tbody>';
+    roster.forEach(function (r) {
+      var a = (st.attendance || {})[r.sid] || {};
+      var opts = STATUS.map(function (s) {
+        return '<option value="' + s + '"' + (a.status === s ? ' selected' : '') + '>' + s + '</option>';
+      }).join('');
+      html += '<tr data-sid="' + u.escapeHtml(r.sid) + '"><td>' + u.escapeHtml(r.sid) +
+        '</td><td>' + u.escapeHtml(r.name) + '</td><td>' + u.escapeHtml(r.major) +
+        '</td><td><select class="att-status">' + opts + '</select></td>' +
+        '<td><input class="att-note" value="' + u.escapeHtml(a.note || '') + '" placeholder="备注"></td></tr>';
+    });
+    html += '</tbody></table>';
+    return html;
+  }
+
+  CF.attendance = {
+    STATUS: STATUS, mark: mark, get: get, summary: summary, rowsHtml: rowsHtml
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * cloud.js —— 课堂互动云端同步层(本地 mock 版本)
+ *
+ * 数据边界(重要):考试期间禁止对线上云端生产数据执行写入/删除。
+ *   本模块默认且仅支持 'mock' 模式——用 localStorage 模拟三张表:
+ *     cf_danmaku / cf_questions / cf_answers
+ *   与线上 Supabase 同构,但绝不请求生产域名。若将来接入真实云端,
+ *   须由教师发放测试课堂号并在服务端开关,本文件保留 adapter 接口位置。
+ *
+ * 优化点(v1.0 缺陷对应):
+ *  1) 每个消息带全局唯一 msgId,消费端去重(解决 2 秒轮询重复)。
+ *  2) 增量拉取推进 state.cursor 游标,不全量覆盖、不重复扫描。
+ *  3) 断线重连:单一递归调度器 + 指数退避 + 本地待发队列(outbox),恢复后自动 flush。
+ *  4) 所有云端写入同时镜像一份本地审计事件。
+ *
+ * 全局命名空间 CF.cloud
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var K = {
+    danmaku: 'cf_danmaku', questions: 'cf_questions', answers: 'cf_answers',
+    seq: 'cf_seq', seen: 'cf_seen', outbox: 'cf_outbox'
+  };
+
+  var POLL_MS = 2000;
+  var state = {
+    running: false,
+    timer: null,
+    cursor: 0,
+    backoff: 1000,
+    maxBackoff: 8000,
+    simulatedOffline: false,
+    listeners: {}
+  };
+
+  function table(name) {
+    try { return JSON.parse(localStorage.getItem(K[name]) || '[]'); }
+    catch (e) { return []; }
+  }
+  function saveTable(name, rows) { localStorage.setItem(K[name], JSON.stringify(rows)); }
+  function seq() { return Number(localStorage.getItem(K.seq) || 0); }
+  function bumpSeq() { var s = seq() + 1; localStorage.setItem(K.seq, String(s)); return s; }
+  function outbox() { return JSON.parse(localStorage.getItem(K.outbox) || '[]'); }
+  function saveOutbox(rows) { localStorage.setItem(K.outbox, JSON.stringify(rows)); }
+
+  function on(event, fn) { (state.listeners[event] = state.listeners[event] || []).push(fn); }
+  function emit(event, data) {
+    (state.listeners[event] || []).forEach(function (fn) { try { fn(data); } catch (e) {} });
+  }
+
+  /** 真正写入 mock 云端表(内部函数) */
+  function _write(kind, payload, actor, role) {
+    var s = bumpSeq();
+    var rec = Object.assign({
+      msgId: u.uid('m'), seq: s, at: u.now(), actor: actor || 'anon', role: role || 'student'
+    }, payload);
+    var rows = table(kind);
+    rows.push(rec);
+    saveTable(kind, rows);
+    store.appendAudit({ actor: rec.actor, role: rec.role, action: 'CLOUD_PUSH_' + kind.toUpperCase(),
+      target: rec.msgId, detail: { seq: s } });
+    emit('message', { kind: kind, record: rec });
+    return { ok: true, record: rec };
+  }
+
+  /** 发布消息;离线时进入本地待发队列,恢复后自动 flush */
+  function push(kind, payload, actor, role) {
+    if (state.simulatedOffline) {
+      var q = outbox();
+      q.push({ kind: kind, payload: payload, actor: actor || 'anon', role: role || 'student' });
+      saveOutbox(q);
+      emit('status', 'offline');
+      return { ok: true, queued: true, msg: '离线中,消息已存入本地待发队列(' + q.length + ')' };
+    }
+    return _write(kind, payload, actor, role);
+  }
+
+  /** 增量拉取:只返回 seq > since 且未去重过的消息 */
+  function pull(since) {
+    if (state.simulatedOffline) throw new Error('OFFLINE');
+    var seen = JSON.parse(localStorage.getItem(K.seen) || '{}');
+    var out = [];
+    ['danmaku', 'questions', 'answers'].forEach(function (kind) {
+      table(kind).forEach(function (r) {
+        if (r.seq > (since || 0) && !seen[r.msgId]) {
+          seen[r.msgId] = true;
+          out.push({ kind: kind, record: r });
+        }
+      });
+    });
+    localStorage.setItem(K.seen, JSON.stringify(seen));
+    out.sort(function (a, b) { return a.record.seq - b.record.seq; });
+    return out;
+  }
+
+  /** 恢复在线后冲刷待发队列,并推进游标 */
+  function flushOutbox() {
+    var q = outbox();
+    if (!q.length) return 0;
+    saveOutbox([]);
+    q.forEach(function (item) { _write(item.kind, item.payload, item.actor, item.role); });
+    return q.length;
+  }
+
+  /** 单一递归调度器:在线 2s 周期,离线/异常指数退避 */
+  function schedule(delay) {
+    clearTimeout(state.timer);
+    state.timer = setTimeout(tick, delay);
+  }
+
+  function tick() {
+    if (!state.running) return;
+    if (state.simulatedOffline) {
+      if (state.connected !== false) { state.connected = false; emit('status', 'offline'); }
+      schedule(state.backoff);
+      return;
+    }
+    try {
+      var flushed = flushOutbox();
+      var msgs = pull(state.cursor);
+      var wasOffline = !state.connected;
+      state.connected = true;
+      state.backoff = POLL_MS; // 恢复正常节奏
+      if (wasOffline) emit('status', 'online');
+      if (msgs.length) {
+        state.cursor = msgs[msgs.length - 1].record.seq; // 推进游标
+        msgs.forEach(function (m) { emit('message', m); });
+      } else if (flushed) {
+        emit('tick', { count: flushed, cursor: state.cursor });
+      }
+      emit('tick', { count: msgs.length, cursor: state.cursor });
+      schedule(POLL_MS);
+    } catch (e) {
+      state.connected = false;
+      emit('status', 'reconnecting');
+      state.backoff = Math.min(state.backoff * 2, state.maxBackoff);
+      schedule(state.backoff);
+    }
+  }
+
+  function connect() {
+    if (state.running) return;
+    state.running = true;
+    state.cursor = seq(); // 从当前最大 seq 起,只同步增量
+    state.connected = false;
+    schedule(0);
+  }
+
+  function disconnect() {
+    state.running = false;
+    clearTimeout(state.timer); state.timer = null;
+    state.connected = false; emit('status', 'offline');
+  }
+
+  function simulateOffline(flag) {
+    state.simulatedOffline = !!flag;
+    if (flag) { state.connected = false; emit('status', 'offline'); }
+    else if (state.running) { state.backoff = POLL_MS; schedule(0); emit('status', 'reconnecting'); }
+    return state.simulatedOffline;
+  }
+
+  function status() {
+    return { connected: !!state.connected, simulatedOffline: state.simulatedOffline,
+      mode: 'mock', seq: seq(), cursor: state.cursor, outbox: outbox().length };
+  }
+
+  CF.cloud = {
+    push: push, pull: pull, connect: connect, disconnect: disconnect,
+    simulateOffline: simulateOffline, status: status, on: on,
+    tables: function () { return { danmaku: table('danmaku'), questions: table('questions'), answers: table('answers') }; },
+    outbox: outbox
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * engagement.js —— 云端师生互动:弹幕 / 题目 / 答卷(公平性设计)
+ *
+ * 衔接 v1.0:openTeacherPanel()/showStats()/hideDanmaku()/withdrawQuestion()/
+ *          toggleDanmaku()/openPractice() 的语义在此保留并增强。
+ * 优化点(考核公平性 + 审计留痕):
+ *  1) 题目支持限时(deadline)、发布后不可见答案、截止后自动停止收卷。
+ *  2) 答卷一人一题一条:同一 sid 重复提交被拒并记录 ATTEMPT_DUP 审计。
+ *  3) 选项/题序随机化开关(randomize),降低抄袭;答案统计按题库正确项比对。
+ *  4) 教师撤题/隐藏弹幕均写入审计链,操作可追溯。
+ *
+ * 全局命名空间 CF.engagement
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store, cloud = CF.cloud;
+
+  function questions() { return (store.getState().questions || []); }
+  function answers() { return (store.getState().answers || {}); }
+
+  /** 教师发布题目(需鉴权由调用方或 UI 层保证) */
+  function publishQuestion(q, actor) {
+    var item = {
+      qid: u.uid('q'), title: q.title || '(未命名题目)',
+      options: q.options || [], correct: q.correct != null ? q.correct : null,
+      durationSec: Number(q.durationSec || 120),
+      randomize: !!q.randomize,
+      createdAt: u.now(), deadline: new Date(Date.now() + Number(q.durationSec || 120) * 1000).toISOString(),
+      withdrawn: false, actor: actor || 'teacher'
+    };
+    var st = store.getState();
+    st.questions = st.questions || [];
+    st.questions.push(item);
+    st.answers = st.answers || {};
+    st.answers[item.qid] = {};
+    store.saveState(st);
+    cloud.push('questions', { qid: item.qid, title: item.title, options: item.options,
+      deadline: item.deadline, randomize: item.randomize }, item.actor, 'teacher');
+    store.appendAudit({ actor: item.actor, role: 'teacher', action: 'QUESTION_PUBLISH',
+      target: item.qid, detail: { title: item.title, durationSec: item.durationSec } });
+    return item;
+  }
+
+  function withdrawQuestion(qid, actor) {
+    var st = store.getState();
+    var q = st.questions.filter(function (x) { return x.qid === qid; })[0];
+    if (!q) return { ok: false, msg: '题目不存在' };
+    q.withdrawn = true; store.saveState(st);
+    store.appendAudit({ actor: actor || 'teacher', role: 'teacher', action: 'QUESTION_WITHDRAW', target: qid });
+    return { ok: true, msg: '已撤题' };
+  }
+
+  /** 学生答卷:防重复 + 截止时间校验 + 留痕 */
+  function submitAnswer(qid, sid, answerIdx, actor) {
+    var st = store.getState();
+    var q = st.questions.filter(function (x) { return x.qid === qid; })[0];
+    if (!q) return { ok: false, msg: '题目不存在' };
+    if (q.withdrawn) return { ok: false, msg: '题目已撤回' };
+    if (new Date(q.deadline).getTime() < Date.now()) return { ok: false, msg: '已超过答题时限' };
+    st.answers = st.answers || {}; st.answers[qid] = st.answers[qid] || {};
+    if (st.answers[qid][sid]) {
+      store.appendAudit({ actor: sid, role: 'student', action: 'ANSWER_DUP', target: qid,
+        detail: { answer: answerIdx } });
+      return { ok: false, msg: '该题已提交,不可重复作答' };
+    }
+    st.answers[qid][sid] = { answer: answerIdx, at: u.now(), token: u.uid('ans') };
+    store.saveState(st);
+    cloud.push('answers', { qid: qid, sid: sid, answer: answerIdx }, sid, 'student');
+    store.appendAudit({ actor: sid, role: 'student', action: 'ANSWER_SUBMIT', target: qid,
+      detail: { answer: answerIdx } });
+    // 计入平时分:提交 +1,答对再 +2(以 qid+sid 为唯一键防重复计分)
+    var right = q.correct != null && Number(answerIdx) === Number(q.correct);
+    var sc = CF.score ? CF.score.award(sid, 'answer', 'answer:' + qid + ':' + sid,
+      { correct: right, note: q.title }) : null;
+    var pts = sc && sc.ok ? sc.points : 0;
+    return { ok: true, msg: '答卷已提交' + (pts ? ' · 平时分 +' + pts : ''), correct: right, score: pts };
+  }
+
+  function sendDanmaku(text, actor, role) {
+    text = String(text || '').trim().slice(0, 120);
+    if (!text) return { ok: false, msg: '弹幕不能为空' };
+    var res = cloud.push('danmaku', { text: text }, actor || 'anon', role || 'student');
+    // 弹幕互动计入平时分(仅在线成功发送、且学号在名单内;每日上限由 score 控制)
+    if (res.ok && !res.queued && res.record && CF.score) {
+      var sc = CF.score.award(actor, 'danmaku', 'danmaku:' + res.record.msgId, { note: text.slice(0, 20) });
+      if (sc.ok) res.msg = '弹幕已发送 · 平时分 +' + sc.points;
+    }
+    return res;
+  }
+
+  function hiddenSet() {
+    try { return JSON.parse(localStorage.getItem('cf_hidden') || '{}'); }
+    catch (e) { return {}; }
+  }
+
+  /** 教师隐藏指定弹幕:写入隐藏集合使其不再显示 + 审计留痕 */
+  function hideDanmaku(msgId, actor) {
+    var h = hiddenSet(); h[msgId] = true;
+    localStorage.setItem('cf_hidden', JSON.stringify(h));
+    store.appendAudit({ actor: actor || 'teacher', role: 'teacher', action: 'DANMAKU_HIDE', target: msgId });
+    return { ok: true, msg: '已隐藏该弹幕(审计留痕)' };
+  }
+
+  function isHidden(msgId) { return !!hiddenSet()[msgId]; }
+
+  /** 切换弹幕显示开关(衔接 v1.0 toggleDanmaku),返回当前是否显示 */
+  function toggleDanmaku(visible) {
+    var v = visible == null ? !state_danmakuVisible : !!visible;
+    state_danmakuVisible = v;
+    return v;
+  }
+  var state_danmakuVisible = true;
+  function danmakuVisible() { return state_danmakuVisible; }
+
+  /** 多维统计:参与人数、正确率、各选项分布、答题用时 */
+  function showStats(qid) {
+    var st = store.getState();
+    var q = st.questions.filter(function (x) { return x.qid === qid; })[0];
+    if (!q) return null;
+    var ansMap = (st.answers || {})[qid] || {};
+    var entries = Object.keys(ansMap).map(function (sid) { return { sid: sid, a: ansMap[sid] }; });
+    var dist = {};
+    q.options.forEach(function (_, i) { dist[i] = 0; });
+    var correctCount = 0, totalTime = 0;
+    entries.forEach(function (e) {
+      var idx = Number(e.a.answer);
+      if (dist[idx] != null) dist[idx]++;
+      if (q.correct != null && idx === Number(q.correct)) correctCount++;
+      var t = new Date(e.a.at).getTime() - new Date(q.createdAt).getTime();
+      if (t > 0) totalTime += t;
+    });
+    return {
+      qid: qid, title: q.title,
+      participated: entries.length,
+      should: (st.roster || []).length,
+      participationRate: (st.roster || []).length ? (entries.length / st.roster.length * 100).toFixed(1) : '0.0',
+      distribution: dist,
+      correctCount: correctCount,
+      correctRate: entries.length ? (correctCount / entries.length * 100).toFixed(1) : '0.0',
+      avgTimeSec: entries.length ? Math.round(totalTime / entries.length / 1000) : 0
+    };
+  }
+
+  /** 学生端题目视图:随机化题序/选项但不泄露答案 */
+  function studentQuestionView(q, sid) {
+    if (!q || q.withdrawn) return null;
+    var opts = q.options.map(function (text, i) { return { idx: i, text: text }; });
+    if (q.randomize) {
+      // 基于 sid 的稳定洗牌:同一学生每次看到顺序一致,但人与人不同
+      var seed = u.fnv1a(sid + q.qid);
+      opts.sort(function (a, b) { return ((seed >> (a.idx % 8)) & 1) ? 1 : -1; });
+    }
+    return { qid: q.qid, title: q.title, options: opts, deadline: q.deadline };
+  }
+
+  CF.engagement = {
+    questions: questions, answers: answers,
+    publishQuestion: publishQuestion, withdrawQuestion: withdrawQuestion,
+    submitAnswer: submitAnswer, sendDanmaku: sendDanmaku, hideDanmaku: hideDanmaku,
+    isHidden: isHidden, toggleDanmaku: toggleDanmaku, danmakuVisible: danmakuVisible,
+    showStats: showStats, studentQuestionView: studentQuestionView
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * stats.js —— 多维课堂数据看板聚合 + 答题准确率统计
+ *
+ *  1) dashboard():考勤 / 题目 / 互动 / 审计 / 平时分 综合看板。
+ *  2) accuracy():答题准确率专项统计——
+ *       · 整体:平均正确率、答卷总数、参与人数与参与率、全对人数
+ *       · 每题:参与人数、参与率、答对人数、正确率、平均用时
+ *       · 每人:已答题数、答对/答错、准确率、最近作答时间
+ *       · 分段:全对 / 良好(80-99%) / 及格(60-79%) / 待提升(<60%)
+ *       仅统计未撤回题目与已提交答卷(重复提交已被 engagement 拒绝)。
+ *  3) accuracyCsv():导出全班逐人答题准确率 CSV。
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var store = CF.store;
+
+  function cut1(n) { return Number(n).toFixed(1); }
+  function pct(part, whole) { return whole ? cut1(part / whole * 100) : '0.0'; }
+
+  /** 综合看板 */
+  function dashboard() {
+    var att = CF.attendance.summary();
+    var qs = CF.engagement.questions();
+    var acc = accuracy();
+    var dm = CF.cloud.tables().danmaku.length;
+    var audit = store.getAudit();
+    var integrity = store.verifyAudit();
+    var sc = CF.score ? CF.score.classStats() : null;
+    return {
+      attendance: att,
+      questions: qs.length,
+      avgCorrectRate: acc.overallRate,
+      answeredCount: acc.totalAnswers,
+      danmakuCount: dm,
+      auditCount: audit.length,
+      integrity: integrity,
+      lastAnswerAt: acc.lastAnswerAt,
+      scoreAvg: sc ? sc.avg : '0.0',
+      scoreFull: sc ? sc.full : 0
+    };
+  }
+
+  /** 答题准确率专项统计 */
+  function accuracy() {
+    var st = store.getState();
+    var roster = st.roster || [];
+    var qs = (st.questions || []).filter(function (q) { return !q.withdrawn; });
+    var answers = st.answers || {};
+
+    var totalAnswers = 0, correctAnswers = 0, lastAnswerAt = null;
+    var perQuestion = qs.map(function (q) {
+      var map = answers[q.qid] || {};
+      var sids = Object.keys(map);
+      var correct = 0, timeSum = 0;
+      sids.forEach(function (sid) {
+        var a = map[sid];
+        if (q.correct != null && Number(a.answer) === Number(q.correct)) correct++;
+        var t = new Date(a.at).getTime() - new Date(q.createdAt).getTime();
+        if (t > 0) timeSum += t;
+        if (!lastAnswerAt || a.at > lastAnswerAt) lastAnswerAt = a.at;
+      });
+      totalAnswers += sids.length;
+      correctAnswers += correct;
+      var stq = CF.engagement.showStats(q.qid) || { distribution: {} };
+      return {
+        qid: q.qid,
+        title: q.title,
+        participated: sids.length,
+        should: roster.length,
+        participationRate: pct(sids.length, roster.length),
+        correctCount: correct,
+        wrongCount: sids.length - correct,
+        correctRate: pct(correct, sids.length),
+        correctRateNum: sids.length ? correct / sids.length * 100 : 0,
+        avgTimeSec: sids.length ? Math.round(timeSum / sids.length / 1000) : 0,
+        distribution: stq.distribution
+      };
+    });
+
+    // 逐人准确率
+    var perStudent = roster.map(function (r) {
+      var answered = 0, correct = 0, lastAt = null;
+      qs.forEach(function (q) {
+        var a = (answers[q.qid] || {})[r.sid];
+        if (!a) return;
+        answered++;
+        if (q.correct != null && Number(a.answer) === Number(q.correct)) correct++;
+        if (!lastAt || a.at > lastAt) lastAt = a.at;
+      });
+      return {
+        sid: r.sid, name: r.name, className: r.className || '',
+        answered: answered, correct: correct, wrong: answered - correct,
+        rateNum: answered ? correct / answered * 100 : null,
+        rate: answered ? pct(correct, answered) : '—',
+        lastAt: lastAt
+      };
+    });
+    var withAns = perStudent.filter(function (s) { return s.answered > 0; });
+    withAns.sort(function (a, b) {
+      if (b.rateNum !== a.rateNum) return b.rateNum - a.rateNum;
+      if (b.correct !== a.correct) return b.correct - a.correct;
+      return a.sid < b.sid ? -1 : (a.sid > b.sid ? 1 : 0);
+    });
+    var noAns = perStudent.filter(function (s) { return s.answered === 0; });
+    var ranked = withAns.concat(noAns);
+    ranked.forEach(function (s, i) { s.rank = s.answered ? i + 1 : null; });
+
+    // 分段分布(仅已作答学生)
+    var bands = { '全对 (100%)': 0, '良好 (80-99%)': 0, '及格 (60-79%)': 0, '待提升 (<60%)': 0 };
+    var fullCorrect = 0;
+    withAns.forEach(function (s) {
+      if (s.rateNum >= 100) { bands['全对 (100%)']++; fullCorrect++; }
+      else if (s.rateNum >= 80) bands['良好 (80-99%)']++;
+      else if (s.rateNum >= 60) bands['及格 (60-79%)']++;
+      else bands['待提升 (<60%)']++;
+    });
+
+    // 最难 / 最易题(仅统计有作答的题)
+    var attemptedQs = perQuestion.filter(function (p) { return p.participated > 0; });
+    var hardest = null, easiest = null;
+    attemptedQs.forEach(function (p) {
+      if (!hardest || p.correctRateNum < hardest.correctRateNum) hardest = p;
+      if (!easiest || p.correctRateNum > easiest.correctRateNum) easiest = p;
+    });
+
+    return {
+      totalQuestions: qs.length,
+      answeredQuestions: attemptedQs.length,
+      totalAnswers: totalAnswers,
+      correctAnswers: correctAnswers,
+      overallRate: pct(correctAnswers, totalAnswers),
+      overallRateNum: totalAnswers ? correctAnswers / totalAnswers * 100 : 0,
+      participants: withAns.length,
+      rosterTotal: roster.length,
+      participationRate: pct(withAns.length, roster.length),
+      fullCorrect: fullCorrect,
+      bands: bands,
+      hardest: hardest,
+      easiest: easiest,
+      perQuestion: perQuestion,
+      perStudent: ranked,
+      lastAnswerAt: lastAnswerAt
+    };
+  }
+
+  /** 导出逐人答题准确率 CSV(含未作答学生,准确率留空) */
+  function accuracyCsv() {
+    var a = accuracy();
+    var lines = ['排名,学号,姓名,班级,已答题数,答对题数,答错题数,准确率(%),最近作答时间'];
+    a.perStudent.forEach(function (s) {
+      lines.push([
+        s.rank == null ? '' : s.rank, s.sid, s.name, s.className,
+        s.answered, s.correct, s.wrong,
+        s.rateNum == null ? '' : s.rate,
+        s.lastAt || ''
+      ].map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','));
+    });
+    return lines.join('\n');
+  }
+
+  CF.stats = { dashboard: dashboard, accuracy: accuracy, accuracyCsv: accuracyCsv };
+})(window);
+
+</script>
+<script>
+/**
+ * practice.js —— 随堂练习(本地自测)
+ * 衔接 v1.0 openPractice():离线可用、不依赖云端、不写生产数据。
+ * 题库为内置示例题;作答结果仅本人可见,同时写入审计链留痕。
+ *
+ * 全局命名空间 CF.practice
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF = global.CF || {};
+  var u = CF.util, store = CF.store;
+
+  var BANK = [
+    { q: '信息系统生命周期中,可行性分析属于哪个阶段?',
+      opts: ['系统规划', '系统分析', '系统设计', '系统实施'], answer: 0,
+      tip: '可行性分析是系统规划阶段的核心工作。' },
+    { q: '下列关于审计哈希链的说法,正确的是?',
+      opts: ['修改历史记录不会受影响', '每条记录含前序哈希,篡改可被检测', '只能存储考勤状态', '必须联网才能校验'], answer: 1,
+      tip: '链式哈希使任意历史改动导致后续哈希不匹配。' },
+    { q: '为防止同一学生对同一题重复提交,最有效的约束是?',
+      opts: ['前端隐藏按钮', '(题目ID, 学号)唯一约束', '加长考试时间', '随机化选项'], answer: 1,
+      tip: '数据库层唯一约束 + 服务端校验才能可靠防重。' },
+    { q: '数据库 RLS(行级安全)主要用于?',
+      opts: ['加速查询', '按身份限制可访问的行', '自动备份', '压缩存储'], answer: 1,
+      tip: 'RLS 在数据层实现按行的访问控制,如学生仅见本人答卷。' }
+  ];
+
+  var idx = 0, answered = {}, score = 0;
+  var listeners = {};
+  function on(evt, fn) { (listeners[evt] = listeners[evt] || []).push(fn); }
+  function emit(evt, d) { (listeners[evt] || []).forEach(function (f) { try { f(d); } catch (e) {} }); }
+
+  function current() { return idx < BANK.length ? BANK[idx] : null; }
+  function progress() { return { current: Math.min(idx + 1, BANK.length), total: BANK.length, score: score }; }
+
+  function answer(choice, actor) {
+    var q = current();
+    if (!q) return { ok: false, msg: '练习已完成' };
+    if (answered[idx] != null) return { ok: false, msg: '本题已作答' };
+    var correct = Number(choice) === q.answer;
+    answered[idx] = Number(choice);
+    if (correct) score++;
+    store.appendAudit({ actor: actor || 'student', role: 'student', action: 'PRACTICE_ANSWER',
+      target: 'practice_' + idx, detail: { choice: Number(choice), correct: correct } });
+    // 计入平时分:每题 +1,答对再 +2;按「学号+日期+题号」每日只计一次,防止反复重做刷分
+    var sc = null;
+    if (CF.score) {
+      var d = new Date();
+      var day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      sc = CF.score.award(actor, 'practice', 'practice:' + actor + ':' + day + ':' + idx,
+        { correct: correct, note: '随堂练习第 ' + (idx + 1) + ' 题' });
+    }
+    var earned = sc && sc.ok ? sc.points : 0;
+    emit('answered', { correct: correct, tip: q.tip, answer: q.answer, progress: progress(), score: earned });
+    return { ok: true, correct: correct, tip: q.tip, score: earned };
+  }
+
+  /** 下一题;到底部后重置为一轮新练习 */
+  function next() {
+    idx++;
+    if (idx >= BANK.length) { idx = 0; answered = {}; score = 0; }
+    emit('question', { q: current(), index: idx, progress: progress() });
+    return current();
+  }
+
+  function openPractice() {
+    idx = 0; answered = {}; score = 0;
+    emit('question', { q: current(), index: idx, progress: progress() });
+    return current();
+  }
+
+  CF.practice = {
+    BANK: BANK, openPractice: openPractice, current: current,
+    answer: answer, next: next, progress: progress, on: on
+  };
+})(window);
+
+</script>
+<script>
+/**
+ * app.js —— 应用入口与 UI 绑定
+ * 单页应用:教师端 / 学生端切换,六个功能区。
+ * 依赖顺序:util → store → roster-data → auth → checktask → score → checkin → attendance → cloud → engagement → stats → practice → app
+ */
+(function (global) {
+  'use strict';
+  var CF = global.CF;
+  var u = CF.util, store = CF.store, auth = CF.auth,
+      attendance = CF.attendance, cloud = CF.cloud, engagement = CF.engagement,
+      stats = CF.stats, practice = CF.practice, checkin = CF.checkin,
+      checktask = CF.checktask, score = CF.score;
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var $$ = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+  var role = 'student';
+  var studentSid = localStorage.getItem('CF_SID_V2') || '';
+  var dmVisible = true;
+
+  function setRole(r) {
+    role = r;
+    document.body.setAttribute('data-role', r);
+    $$('.role-tab').forEach(function (b) { b.classList.toggle('active', b.dataset.role === r); });
+    renderAll();
+    if (window.__cfNavUpdate) window.__cfNavUpdate();
+  }
+
+  function requireTeacherOrToast() {
+    if (!auth.requireTeacher()) { toast('需教师登录且会话有效(30 分钟内)','err'); return false; }
+    return true;
+  }
+
+  function toast(msg, type) {
+    var box = $('#toast');
+    box.textContent = msg; box.className = 'toast show ' + (type || '');
+    clearTimeout(box._t); box._t = setTimeout(function () { box.className = 'toast'; }, 2600);
+  }
+
+  /** 纯 CSS 横向柱状图 */
+  function barsHtml(data, max) {
+    var keys = Object.keys(data);
+    if (!keys.length) return '<p class="muted">暂无数据</p>';
+    max = max || Math.max.apply(null, keys.map(function (k) { return Number(data[k]) || 0; })) || 1;
+    return '<div class="bars">' + keys.map(function (k) {
+      var v = Number(data[k]) || 0;
+      var pct = Math.max(2, Math.round(v / max * 100));
+      return '<div class="bar-row"><span class="bar-label">' + u.escapeHtml(k) + '</span>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+        '<span class="bar-val">' + v + '</span></div>';
+    }).join('') + '</div>';
+  }
+
+  // ---------- 考勤 ----------
+  function bindAttendance() {
+    $('#btnRenderAtt').addEventListener('click', function () {
+      $('#attTable').innerHTML = attendance.rowsHtml();
+      renderAttChart();
+    });
+    $('#btnExportAtt').addEventListener('click', function () {
+      var st = store.getState();
+      var lines = ['学号,姓名,专业,状态,备注,更新时间'];
+      (st.roster || []).forEach(function (r) {
+        var a = (st.attendance || {})[r.sid] || {};
+        lines.push([r.sid, r.name, r.major, a.status || '', a.note || '', a.updatedAt || '']
+          .map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','));
+      });
+      u.download('classflow-attendance-' + Date.now() + '.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+      toast('考勤 CSV 已导出','ok');
+    });
+    $('#attTable').addEventListener('change', function (e) {
+      var tr = e.target.closest('tr'); if (!tr) return;
+      var sid = tr.dataset.sid;
+      var status = tr.querySelector('.att-status').value;
+      var note = tr.querySelector('.att-note').value;
+      if (!requireTeacherOrToast()) { $('#attTable').innerHTML = attendance.rowsHtml(); return; }
+      if (e.target.classList.contains('att-status')) {
+        var res = attendance.mark(sid, status, note, 'teacher', 'teacher');
+        toast(res.msg, res.ok ? 'ok' : 'err');
+      } else if (e.target.classList.contains('att-note')) {
+        attendance.mark(sid, status, note, 'teacher', 'teacher');
+        toast('备注已保存并留痕','ok');
+      }
+      renderAttSummary(); renderAttChart();
+    });
+  }
+  function renderAttSummary() {
+    var s = attendance.summary();
+    $('#attSummary').innerHTML =
+      '<div class="kpi"><span>应到</span><b>' + s.total + '</b></div>' +
+      '<div class="kpi"><span>出勤率</span><b>' + s.attendanceRate + '%</b></div>' +
+      '<div class="kpi"><span>异常(缺/迟/早)</span><b>' + s.abnormal + '</b></div>' +
+      '<div class="kpi"><span>未标记</span><b>' + s.unmarked + '</b></div>';
+  }
+  function renderAttChart() {
+    $('#attChart').innerHTML = '<div class="chart-title">考勤状态分布</div>' +
+      barsHtml(attendance.summary().counts);
+  }
+
+  // ---------- 互动/答题 ----------
+  function bindEngagement() {
+    $('#btnPublish').addEventListener('click', function () {
+      if (!requireTeacherOrToast()) return;
+      var opts = $('#qOptions').value.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (!$('#qTitle').value.trim() || opts.length < 2) return toast('请填写题目标题和至少 2 个选项','err');
+      var correct = Number($('#qCorrect').value);
+      if (correct < 0 || correct >= opts.length) return toast('正确项序号超出选项范围','err');
+      var q = engagement.publishQuestion({
+        title: $('#qTitle').value.trim(), options: opts, correct: correct,
+        durationSec: Number($('#qDuration').value || 120),
+        randomize: $('#qRandom').checked
+      }, 'teacher');
+      toast('题目已发布:' + q.qid,'ok');
+      $('#qTitle').value = ''; $('#qOptions').value = '';
+      renderQuestions(); renderStats();
+    });
+
+    $('#btnSendDanmaku').addEventListener('click', function () {
+      if (role === 'student' && !checkin.current()) return toast('请先在“签到 / 签退”区登录学生账号','err');
+      var actor = role === 'student' ? checkin.current().sid : (studentSid || 'teacher');
+      var res = engagement.sendDanmaku($('#dmInput').value, actor, role);
+      if (res.ok) { $('#dmInput').value = ''; toast(res.msg || '弹幕已发送','ok'); renderScore(); }
+      else toast(res.msg,'err');
+    });
+    $('#dmInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') $('#btnSendDanmaku').click();
+    });
+    $('#dmToggle').addEventListener('change', function (e) {
+      dmVisible = engagement.toggleDanmaku(e.target.checked);
+      $('#danmakuStream').style.display = dmVisible ? '' : 'none';
+    });
+    cloud.on('message', renderDanmaku);
+    cloud.on('status', renderCloudStatus);
+    cloud.on('tick', function () { updateCountdowns(); });
+
+    $('#btnRefreshQ').addEventListener('click', renderQuestions);
+    $('#btnRefreshStats').addEventListener('click', renderStats);
+    setInterval(updateCountdowns, 1000);
+  }
+
+  function renderQuestions() {
+    var qs = engagement.questions().filter(function (q) { return !q.withdrawn; });
+    var box = $('#questionList');
+    if (!qs.length) { box.innerHTML = '<p class="muted">暂无题目。教师端可发布题目。</p>'; return; }
+    var html = '';
+    qs.forEach(function (q) {
+      var closed = new Date(q.deadline).getTime() < Date.now();
+      html += '<div class="card q"><div class="q-head"><b>' + u.escapeHtml(q.title) + '</b>' +
+        '<div><span class="countdown" data-deadline="' + q.deadline + '"></span> ' +
+        '<span class="tag ' + (closed ? 'bad' : 'ok') + '">' + (closed ? '已截止' : '进行中') + '</span></div></div>';
+      if (role === 'student') {
+        var sSes = checkin.current();
+        var sSid = sSes ? sSes.sid : '';
+        var view = engagement.studentQuestionView(q, sSid || 'guest');
+        var myAns = (store.getState().answers || {})[q.qid] || {};
+        var submitted = sSid ? myAns[sSid] : null;
+        if (!sSes) {
+          html += '<div class="alert err">请先在上方“签到 / 签退”区登录学生账号后作答。</div>';
+          html += '</div>';
+          return;
+        }
+        html += '<div class="opts">' + (view ? view.options.map(function (o) {
+          var checked = submitted && Number(submitted.answer) === o.idx ? ' checked' : '';
+          return '<label><input type="radio" name="q_' + q.qid + '" value="' + o.idx + '"' +
+            (checked || submitted ? ' disabled' : '') + '> ' + u.escapeHtml(o.text) + '</label>';
+        }).join('') : '') + '</div>';
+        if (submitted) {
+          var isRight = q.correct != null && Number(submitted.answer) === Number(q.correct);
+          html += '<div class="alert ' + (isRight ? 'ok' : 'err') + '">已提交 · ' +
+            (isRight ? '回答正确 ✓' : '回答有误,正确答案:' + u.escapeHtml(q.options[q.correct])) +
+            ' · 回执 ' + u.escapeHtml(submitted.token) + '</div>';
+        } else {
+          html += '<button class="btn btn-sub" data-qid="' + q.qid + '"' + (closed ? ' disabled' : '') + '>提交答卷</button>';
+        }
+      } else {
+        var st = engagement.showStats(q.qid);
+        html += '<div class="q-stats">参与 ' + st.participated + '/' + st.should +
+          ' · 正确率 ' + st.correctRate + '% · 平均用时 ' + st.avgTimeSec + 's</div>' +
+          '<div class="bar-mini">' + barsHtml(st.distribution) + '</div>' +
+          '<button class="btn btn-ghost btn-withdraw" data-qid="' + q.qid + '">撤题</button>';
+      }
+      html += '</div>';
+    });
+    box.innerHTML = html;
+    updateCountdowns();
+
+    $$('.btn-sub').forEach(function (b) {
+      b.onclick = function () {
+        var sSes = checkin.current();
+        if (role === 'student' && !sSes) return toast('请先登录学生账号','err');
+        var who = role === 'student' ? sSes.sid : (studentSid || 'teacher');
+        var sel = document.querySelector('input[name="q_' + b.dataset.qid + '"]:checked');
+        if (!sel) return toast('请选择答案','err');
+        var res = engagement.submitAnswer(b.dataset.qid, who, sel.value, who);
+        toast(res.msg, res.ok ? 'ok' : 'err');
+        renderQuestions(); renderStats(); renderScore();
+      };
+    });
+    $$('.btn-withdraw').forEach(function (b) {
+      b.onclick = function () {
+        if (!requireTeacherOrToast()) return;
+        engagement.withdrawQuestion(b.dataset.qid, 'teacher');
+        toast('已撤题并留痕','ok'); renderQuestions(); renderStats();
+      };
+    });
+  }
+
+  function updateCountdowns() {
+    var needRefresh = false;
+    $$('.countdown').forEach(function (el) {
+      var left = Math.floor((new Date(el.dataset.deadline).getTime() - Date.now()) / 1000);
+      el.textContent = left > 0 ? '剩余 ' + Math.floor(left / 60) + ':' + ('0' + (left % 60)).slice(-2) : '已截止';
+      var isTask = el.classList.contains('task-cd');
+      el.className = 'countdown' + (isTask ? ' task-cd' : '') + (left > 0 ? ' live' : '');
+      var wasLive = el.dataset.live === '1';
+      if (left > 0) el.dataset.live = '1';
+      else if (wasLive) { el.dataset.live = '0'; needRefresh = true; }
+    });
+    // 任务倒计时归零:刷新任务横幅与签到按钮(超时后自动不可签到)
+    if (needRefresh) { renderTask(); renderCheckin(); }
+  }
+
+  function renderDanmaku(rec) {
+    if (!rec || rec.kind !== 'danmaku') return;
+    if (engagement.isHidden(rec.record.msgId)) return;
+    var box = $('#danmakuStream');
+    var line = document.createElement('div');
+    line.className = 'dm-line';
+    var hideBtn = role === 'teacher' ?
+      ' <button class="dm-hide" data-mid="' + rec.record.msgId + '" title="隐藏弹幕">隐藏</button>' : '';
+    line.innerHTML = '<span class="dm-actor">' + u.escapeHtml(rec.record.actor) + '</span>: ' +
+      u.escapeHtml(rec.record.text) + hideBtn;
+    box.appendChild(line);
+    while (box.children.length > 40) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+    var btn = line.querySelector('.dm-hide');
+    if (btn) btn.onclick = function () {
+      if (!requireTeacherOrToast()) return;
+      engagement.hideDanmaku(rec.record.msgId, 'teacher');
+      line.remove(); toast('弹幕已隐藏并留痕','ok');
+    };
+  }
+
+  // ---------- 随堂练习 ----------
+  function bindPractice() {
+    $('#btnPractice').addEventListener('click', function () {
+      if (practice.current() === null || $('#practiceResult').dataset.done === '1') {
+        practice.openPractice();
+        $('#practiceResult').dataset.done = '0';
+        $('#practiceResult').textContent = '';
+      }
+      renderPractice();
+    });
+    practice.on('question', function () { renderPractice(); });
+    practice.on('answered', function (d) {
+      $('#practiceResult').innerHTML = '<div class="alert ' + (d.correct ? 'ok' : 'err') + '">' +
+        (d.correct ? '回答正确 ✓' : '回答有误,正确答案:' + (d.answer + 1)) +
+        ' · ' + u.escapeHtml(d.tip) + ' · 累计 ' + d.progress.score + '/' + d.progress.total +
+        (d.score ? ' · 平时分 +' + d.score : '') + '</div>';
+      $('#btnPractice').textContent = '下一题';
+      renderScore();
+    });
+  }
+  function renderPractice() {
+    var q = practice.current(), p = practice.progress();
+    if (!q) return;
+    $('#practiceProgress').textContent = '第 ' + p.current + '/' + p.total + ' 题 · 累计得分 ' + p.score;
+    $('#practiceBox').innerHTML = '<div class="q-title">' + u.escapeHtml(q.q) + '</div>' +
+      '<div class="opts">' + q.opts.map(function (o, i) {
+        return '<label><input type="radio" name="practice" value="' + i + '"> ' + u.escapeHtml(o) + '</label>';
+      }).join('') + '</div><button class="btn btn-sub" id="btnPracticeSubmit">提交答案</button>';
+    $('#btnPracticeSubmit').onclick = function () {
+      var sSes = checkin.current();
+      var who = sSes ? sSes.sid : (studentSid || 'guest');
+      var sel = document.querySelector('input[name="practice"]:checked');
+      if (!sel) return toast('请选择答案','err');
+      var res = practice.answer(sel.value, who);
+      if (!res.ok) toast(res.msg,'err');
+      if (practice.current() === practice.BANK[practice.BANK.length - 1]) {
+        $('#practiceResult').dataset.done = '1';
+        $('#btnPractice').textContent = '重新开始练习';
+      }
+    };
+  }
+
+  // ---------- 统计与审计 ----------
+  function renderStats() {
+    var d = stats.dashboard();
+    $('#dash').innerHTML =
+      '<div class="kpi"><span>应到人数</span><b>' + d.attendance.total + '</b></div>' +
+      '<div class="kpi"><span>出勤率</span><b>' + d.attendance.attendanceRate + '%</b></div>' +
+      '<div class="kpi"><span>题目数</span><b>' + d.questions + '</b></div>' +
+      '<div class="kpi"><span>平均正确率</span><b>' + d.avgCorrectRate + '%</b></div>' +
+      '<div class="kpi"><span>弹幕数</span><b>' + d.danmakuCount + '</b></div>' +
+      '<div class="kpi"><span>平均平时分</span><b>' + d.scoreAvg + '</b></div>' +
+      '<div class="kpi"><span>审计事件</span><b>' + d.auditCount + '</b></div>';
+    var ig = store.verifyAudit();
+    $('#integrity').innerHTML = '<div class="alert ' + (ig.ok ? 'ok' : 'err') + '">' +
+      (ig.ok ? '✓ 审计链完整,共 ' + ig.count + ' 条,未被篡改' :
+       '✗ 审计链在第 ' + ig.brokenAt + ' 条被破坏:' + ig.reason) + '</div>';
+    renderQuestionChart();
+    renderAccuracy();
+    renderAuditTable();
+  }
+
+  function renderQuestionChart() {
+    var qs = engagement.questions().filter(function (q) { return !q.withdrawn; });
+    if (!qs.length) { $('#qChart').innerHTML = '<p class="muted">暂无题目数据</p>'; return; }
+    var html = '<div class="chart-title">各题选项分布(标注正确项)</div>';
+    qs.forEach(function (q) {
+      var st = engagement.showStats(q.qid);
+      var tot = st.participated || 1;
+      html += '<div class="qchart-item"><b>' + u.escapeHtml(q.title) + '</b>' +
+        '<span class="hint"> · 正确率 ' + st.correctRate + '% · 参与 ' + st.participated + '</span>';
+      q.options.forEach(function (opt, i) {
+        var v = st.distribution[i] || 0;
+        var pct = Math.round(v / tot * 100);
+        html += '<div class="bar-row"><span class="bar-label">' + (i === Number(q.correct) ? '★ ' : '') +
+          u.escapeHtml(opt) + '</span><div class="bar-track"><div class="bar-fill' +
+          (i === Number(q.correct) ? ' correct' : '') + '" style="width:' + pct + '%"></div></div>' +
+          '<span class="bar-val">' + v + '</span></div>';
+      });
+      html += '</div>';
+    });
+    $('#qChart').innerHTML = html;
+  }
+
+  function renderAuditTable() {
+    var chain = store.getAudit().slice().reverse().slice(0, 30);
+    var html = '<table class="table"><thead><tr><th>序号</th><th>时间</th><th>角色</th><th>操作</th><th>对象</th><th>哈希</th></tr></thead><tbody>';
+    chain.forEach(function (r) {
+      html += '<tr><td>' + r.seq + '</td><td>' + u.fmtTime(r.at) + '</td><td>' + u.escapeHtml(r.role) +
+        '</td><td>' + u.escapeHtml(r.action) + '</td><td>' + u.escapeHtml(String(r.target)) +
+        '</td><td class="mono">' + u.escapeHtml(r.hash) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    $('#auditTable').innerHTML = html;
+  }
+
+  function bindAudit() {
+    $('#btnExport').addEventListener('click', function () {
+      u.download('classflow-audit-' + Date.now() + '.json',
+        JSON.stringify(store.exportBundle(), null, 2));
+      toast('已导出审计包(可归档到仓库,不写生产库)','ok');
+    });
+    $('#importFile').addEventListener('change', function (e) {
+      var file = e.target.files[0]; if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var v = store.importBundle(JSON.parse(reader.result));
+          toast(v.ok ? '审计包导入成功,链完整(' + v.count + ' 条)' : '导入成功但链异常:' + v.reason, v.ok ? 'ok' : 'err');
+          renderAll();
+        } catch (err) { toast('导入失败:' + err.message,'err'); }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+    $('#btnVerify').addEventListener('click', function () { renderStats(); });
+    $('#btnTamper').addEventListener('click', function () {
+      var chain = store.getAudit();
+      if (!chain.length) return toast('暂无审计记录','err');
+      chain[0].detail = { tampered: true };
+      localStorage.setItem('CF_AUDIT_V2', JSON.stringify(chain));
+      renderStats();
+      toast('已模拟篡改,请观察校验结果','err');
+    });
+  }
+
+  // ---------- 学生登录 + 签到/签退 ----------
+  function bindCheckin() {
+    $('#btnStuLogin').addEventListener('click', function () {
+      var res = checkin.login($('#stuLoginSid').value, $('#stuLoginName').value);
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) {
+        $('#stuLoginSid').value = ''; $('#stuLoginName').value = '';
+        studentSid = res.sid;
+        localStorage.setItem('CF_SID_V2', studentSid);
+      }
+      renderCheckin(); renderAll();
+    });
+    $('#btnStuLogout').addEventListener('click', function () {
+      checkin.logout();
+      studentSid = '';
+      localStorage.removeItem('CF_SID_V2');
+      toast('已退出学生登录','ok');
+      renderCheckin(); renderAll();
+    });
+    $('#btnCheckIn').addEventListener('click', function () {
+      var ses = checkin.current();
+      if (!ses) return toast('请先登录学生账号','err');
+      var codeEl = $('#taskCodeInput');
+      var res = checkin.checkIn(ses.sid, codeEl ? codeEl.value : '');
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) renderAll(); else renderCheckin();
+    });
+    $('#btnCheckOut').addEventListener('click', function () {
+      var ses = checkin.current();
+      if (!ses) return toast('请先登录学生账号','err');
+      var res = checkin.checkOut(ses.sid);
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) renderAll(); else renderCheckin();
+    });
+  }
+
+  function renderCheckin() {
+    var ses = checkin.current();
+    $('#stuLoginArea').style.display = ses ? 'none' : '';
+    $('#stuLogoutArea').style.display = ses ? '' : 'none';
+    $('#studentSessionState').innerHTML = ses ?
+      '已登录:<b>' + u.escapeHtml(ses.name) + '</b>(' + u.escapeHtml(ses.sid) + ')' +
+      ' <span class="tag ok">会话有效</span>' :
+      '<span class="tag bad">未登录</span> 登录后按教师发布的签到方式签到/签退';
+    var task = checktask.active();
+    var rec = ses ? checkin.todayRecord(ses.sid) : null;
+    var taskRec = ses && task ? checktask.recordOf(task.tid, ses.sid) : null;
+    var doneIn = !!(taskRec && taskRec.inAt);
+    var doneOut = !!(rec && rec.outAt);
+    if (!ses) {
+      $('#myCheckinState').innerHTML = '请先登录';
+    } else if (!task) {
+      $('#myCheckinState').innerHTML = '<span class="tag bad">无进行中任务</span> 等待教师发布签到方式';
+    } else if (!doneIn) {
+      $('#myCheckinState').innerHTML = '<span class="tag warn">待签到</span> 本次方式:' +
+        u.escapeHtml(checktask.kindLabel(task.kind));
+    } else if (!doneOut) {
+      $('#myCheckinState').innerHTML = '<span class="tag ok">已签到</span> 本任务可签退';
+    } else {
+      $('#myCheckinState').innerHTML = '<span class="tag ok">已完成签到与签退</span>';
+    }
+    var recText = '';
+    if (taskRec && taskRec.inAt) recText += '本次签到:' + u.fmtTime(taskRec.inAt);
+    if (taskRec && taskRec.outAt) recText += ' · 签退:' + u.fmtTime(taskRec.outAt);
+    if (!recText && rec && rec.inAt) recText = '今日最近签到:' + u.fmtTime(rec.inAt) + (rec.outAt ? ' · 签退:' + u.fmtTime(rec.outAt) : '');
+    $('#myCheckinRecord').textContent = recText;
+    $('#btnCheckIn').disabled = !ses || !task || doneIn;
+    $('#btnCheckOut').disabled = !ses || !rec || !rec.inAt || !!rec.outAt;
+    // 教师端全班签到明细
+    var s = checkin.summary();
+    $('#checkinSummary').innerHTML = s.date + ' · 已签到 <b>' + s.checkedIn + '</b>/' + s.total +
+      ' · 已签退 <b>' + s.checkedOut + '</b> · 未签到 ' + s.notCheckedIn;
+    $('#checkinTable').innerHTML = checkin.rowsHtml();
+  }
+
+  // ---------- 教师发布签到方式(任务) ----------
+  function bindCheckTask() {
+    var kindSel = $('#taskKind'), hint = $('#taskKindHint'), dur = $('#taskDuration'), code = $('#taskCode');
+    hint.textContent = '当前方式说明:' + checktask.KINDS.normal.desc;
+    kindSel.addEventListener('change', function () {
+      var k = kindSel.value;
+      hint.textContent = '当前方式说明:' + (checktask.KINDS[k] || checktask.KINDS.normal).desc;
+      code.disabled = k !== 'code';
+      if (k !== 'code') code.value = '';
+      dur.value = k === 'timed' ? 60 : 0;
+    });
+    $('#btnPublishTask').addEventListener('click', function () {
+      if (!requireTeacherOrToast()) return;
+      var res = checktask.publish({
+        kind: kindSel.value,
+        title: $('#taskTitle').value,
+        durationSec: dur.value === '' ? 0 : Number(dur.value),
+        code: code.value
+      }, 'teacher');
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) { $('#taskTitle').value = ''; code.value = ''; }
+      renderAll();
+    });
+    $('#sec-checktask').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-close-tid]');
+      if (!btn) return;
+      if (!requireTeacherOrToast()) return;
+      var res = checktask.close(btn.dataset.closeTid, 'teacher');
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      renderAll();
+    });
+  }
+
+  function renderTask() {
+    var task = checktask.active();
+    // 学生端任务横幅
+    var body = $('#stuTaskBody'), st = $('#stuTaskStatus');
+    if (!task) {
+      st.innerHTML = '<span class="tag bad">未发布</span>';
+      body.innerHTML = '教师尚未发布进行中的签到任务,暂不能签到。请等待教师在「发布签到方式」中发布(普通签到 / 签到码签到 / 限时抢签)。';
+    } else {
+      st.innerHTML = '<span class="tag ok">进行中</span>';
+      var codeRow = task.kind === 'code' ?
+        '<div class="row"><input id="taskCodeInput" maxlength="4" placeholder="输入教师公布的 4 位签到码" autocomplete="off"></div>' : '';
+      var dl = task.deadline ?
+        '<span class="countdown task-cd" data-deadline="' + task.deadline + '">剩余 --:--</span>' :
+        '<span class="tag ok">不限时</span>';
+      body.innerHTML = '<div class="task-main"><span class="task-kind">' + checktask.kindLabel(task.kind) +
+        '</span> <b>' + u.escapeHtml(task.title) + '</b> ' + dl + '</div>' +
+        '<div class="task-meta">' + (task.kind === 'code' ? '需输入教师公布的 4 位签到码;' : '') +
+        '发布于 ' + u.fmtTime(task.createdAt) + ' · 签到 +2 分 / 签退 +1 分</div>' + codeRow;
+    }
+    // 教师端当前任务
+    var box = $('#activeTaskBox'), badge = $('#taskActiveBadge');
+    if (!box) return;
+    if (!task) {
+      badge.innerHTML = '<span class="tag bad">空闲</span>';
+      box.innerHTML = '<p class="muted">暂无进行中的签到任务。请在左侧选择签到方式并发布。</p>';
+    } else {
+      var p = checktask.participants(task.tid);
+      badge.innerHTML = '<span class="tag ok">进行中</span>';
+      box.innerHTML = '<div class="task-active">' +
+        '<div class="row between" style="margin-top:0"><div><span class="task-kind">' +
+        checktask.kindLabel(task.kind) + '</span> <b>' + u.escapeHtml(task.title) + '</b></div>' +
+        (task.deadline ? '<span class="countdown" data-deadline="' + task.deadline + '">剩余 --:--</span>' :
+          '<span class="tag ok">不限时</span>') + '</div>' +
+        (task.kind === 'code' ? '<div class="task-code">签到码 <b>' + u.escapeHtml(task.code) +
+          '</b><span class="hint">(请向学生公布)</span></div>' : '') +
+        '<div class="task-meta">发布 ' + u.fmtTime(task.createdAt) + ' · 有效时长 ' +
+        (task.durationSec ? task.durationSec + ' 秒' : '不限时') + '</div>' +
+        '<div class="row"><span class="hint">已签到 <b>' + p.checkedIn + '</b>/' + p.total +
+        ' · 已签退 <b>' + p.checkedOut + '</b></span>' +
+        '<button class="btn btn-ghost" data-close-tid="' + task.tid + '">结束任务</button></div></div>';
+    }
+    // 历史任务
+    var list = checktask.tasks().slice().reverse().slice(0, 8);
+    if (!list.length) { $('#taskHistory').innerHTML = '<p class="muted">暂无历史任务</p>'; return; }
+    var html = '<table class="table"><thead><tr><th>发布时间</th><th>方式</th><th>标题</th><th>时长</th>' +
+      '<th>签到/签退</th><th>状态</th></tr></thead><tbody>';
+    list.forEach(function (t) {
+      var stt = checktask.statusOf(t), tp = checktask.participants(t.tid);
+      var tag = stt === 'active' ? '<span class="tag ok">进行中</span>' :
+        stt === 'expired' ? '<span class="tag bad">已超时</span>' :
+        '<span class="tag">已结束' + (t.closedBy === 'superseded' ? '·被新任务替换' : '') + '</span>';
+      html += '<tr><td>' + u.fmtTime(t.createdAt) + '</td><td>' + checktask.kindLabel(t.kind) + '</td><td>' +
+        u.escapeHtml(t.title) + (t.kind === 'code' ? ' <span class="mono">#' + u.escapeHtml(t.code) + '</span>' : '') +
+        '</td><td>' + (t.durationSec ? t.durationSec + 's' : '不限') + '</td><td>' +
+        tp.checkedIn + ' / ' + tp.checkedOut + '</td><td>' + tag + '</td></tr>';
+    });
+    $('#taskHistory').innerHTML = html + '</tbody></table>';
+  }
+
+  // ---------- 答题准确率统计 ----------
+  function bindAccuracy() {
+    $('#btnRefreshAcc').addEventListener('click', function () { renderAccuracy(); toast('答题准确率已刷新','ok'); });
+    $('#btnExportAcc').addEventListener('click', function () {
+      u.download('classflow-accuracy-' + Date.now() + '.csv', '\uFEFF' + stats.accuracyCsv(), 'text/csv;charset=utf-8');
+      toast('答题准确率 CSV 已导出','ok');
+    });
+  }
+
+  function renderAccuracy() {
+    if (!$('#accKpi')) return;
+    var a = stats.accuracy();
+    $('#accKpi').innerHTML =
+      '<div class="kpi"><span>平均答题准确率</span><b>' + a.overallRate + '%</b></div>' +
+      '<div class="kpi"><span>答对 / 总答卷</span><b>' + a.correctAnswers + '/' + a.totalAnswers + '</b></div>' +
+      '<div class="kpi"><span>参与人数</span><b>' + a.participants + '/' + a.rosterTotal + '</b></div>' +
+      '<div class="kpi"><span>参与率</span><b>' + a.participationRate + '%</b></div>' +
+      '<div class="kpi"><span>全对人数</span><b>' + a.fullCorrect + '</b></div>' +
+      '<div class="kpi"><span>有作答题数</span><b>' + a.answeredQuestions + '/' + a.totalQuestions + '</b></div>';
+    $('#accQBadge').textContent = '共 ' + a.totalQuestions + ' 题 · 有作答 ' + a.answeredQuestions + ' 题';
+
+    // 各题正确率条形图 + 明细表
+    if (!a.perQuestion.length) {
+      $('#accQChart').innerHTML = '<p class="muted">暂无已发布题目:教师发布题目后自动统计正确率。</p>';
+      $('#accQTable').innerHTML = '';
+    } else {
+      var html = '<div class="chart-title">柱长 = 正确率,右侧为答对/参与人数</div>';
+      a.perQuestion.forEach(function (p) {
+        var cls = !p.participated ? '' : (p.correctRateNum >= 80 ? 'correct' : (p.correctRateNum >= 60 ? 'mid' : 'low'));
+        html += '<div class="bar-row"><span class="bar-label" title="' + u.escapeHtml(p.title) + '">' +
+          u.escapeHtml(p.title) + '</span><div class="bar-track"><div class="bar-fill ' + cls +
+          '" style="width:' + (p.participated ? Math.max(2, Math.round(p.correctRateNum)) : 0) + '%"></div></div>' +
+          '<span class="bar-val wide">' + (p.participated ? p.correctRate + '%' : '—') + '</span></div>';
+      });
+      $('#accQChart').innerHTML = html;
+
+      var rows = '<table class="table"><thead><tr><th>题目</th><th class="num">参与/应到</th>' +
+        '<th class="num">参与率</th><th class="num">答对</th><th class="num">答错</th>' +
+        '<th class="num">正确率</th><th class="num">平均用时</th></tr></thead><tbody>';
+      a.perQuestion.forEach(function (p) {
+        rows += '<tr><td>' + u.escapeHtml(p.title) + '</td><td class="num">' + p.participated + '/' + p.should +
+          '</td><td class="num">' + p.participationRate + '%</td><td class="num pos">' + p.correctCount +
+          '</td><td class="num ' + (p.wrongCount ? 'neg' : 'zero') + '">' + p.wrongCount +
+          '</td><td class="num"><b>' + p.correctRate + '%</b></td><td class="num">' +
+          (p.participated ? p.avgTimeSec + 's' : '—') + '</td></tr>';
+      });
+      $('#accQTable').innerHTML = rows + '</tbody></table>';
+    }
+
+    // 分段分布 + 结论
+    $('#accBandBadge').textContent = '已作答学生 ' + a.participants + ' 人';
+    var keys = Object.keys(a.bands);
+    if (!a.participants) {
+      $('#accBands').innerHTML = '<p class="muted">暂无学生提交答卷。</p>';
+    } else {
+      var max = Math.max.apply(null, keys.map(function (k) { return a.bands[k]; })) || 1;
+      var bandCls = { '全对 (100%)': ' correct', '良好 (80-99%)': ' mid', '及格 (60-79%)': ' mid', '待提升 (<60%)': ' low' };
+      $('#accBands').innerHTML = '<div class="bars">' + keys.map(function (k) {
+        var v = a.bands[k];
+        return '<div class="bar-row"><span class="bar-label">' + u.escapeHtml(k) + '</span>' +
+          '<div class="bar-track"><div class="bar-fill' + bandCls[k] + '" style="width:' +
+          Math.max(v ? 4 : 0, Math.round(v / max * 100)) + '%"></div></div><span class="bar-val">' + v + '</span></div>';
+      }).join('') + '</div>';
+    }
+    var tips = [];
+    if (a.hardest) tips.push('最难:<b>' + u.escapeHtml(a.hardest.title) + '</b> 正确率 ' + a.hardest.correctRate + '%');
+    if (a.easiest) tips.push('最易:<b>' + u.escapeHtml(a.easiest.title) + '</b> 正确率 ' + a.easiest.correctRate + '%');
+    if (a.lastAnswerAt) tips.push('最近作答 ' + u.fmtTime(a.lastAnswerAt));
+    $('#accInsight').innerHTML = tips.length ? tips.join(' · ') : '暂无作答记录,学生提交答卷后自动更新。';
+
+    // 学生准确率排行表
+    if (!a.perStudent.length) { $('#accTable').innerHTML = '<p class="muted">暂无学生名单。</p>'; return; }
+    var t = '<table class="table"><thead><tr><th>排名</th><th>学号</th><th>姓名</th><th>班级</th>' +
+      '<th class="num">已答</th><th class="num">答对</th><th class="num">答错</th>' +
+      '<th>答题准确率</th><th>最近作答</th></tr></thead><tbody>';
+    a.perStudent.forEach(function (s) {
+      t += '<tr><td>' + (s.rank != null ?
+          '<span class="rank-badge' + (s.rank <= 3 ? ' top' : '') + '">' + s.rank + '</span>' :
+          '<span class="muted">—</span>') +
+        '</td><td class="mono">' + u.escapeHtml(s.sid) + '</td><td>' + u.escapeHtml(s.name) +
+        '</td><td>' + u.escapeHtml(s.className || '-') + '</td><td class="num">' + s.answered +
+        '</td><td class="num pos">' + s.correct + '</td><td class="num ' + (s.wrong ? 'neg' : 'zero') + '">' + s.wrong + '</td>' +
+        '<td>' + (s.answered ?
+          '<div class="acc-cell"><b>' + s.rate + '%</b><div class="mini-track"><i style="width:' +
+          Math.round(s.rateNum) + '%"></i></div></div>' :
+          '<span class="tag">未作答</span>') + '</td><td class="mono">' +
+        (s.lastAt ? u.fmtTime(s.lastAt) : '—') + '</td></tr>';
+    });
+    $('#accTable').innerHTML = t + '</tbody></table>';
+  }
+
+  // ---------- 平时分 ----------
+  function bindScore() {
+    $('#btnRefreshScore').addEventListener('click', function () { renderScore(); toast('平时分已刷新','ok'); });
+    $('#btnAdjustScore').addEventListener('click', function () {
+      if (!requireTeacherOrToast()) return;
+      var res = score.adjust($('#adjustSid').value, $('#adjustPts').value, $('#adjustNote').value, 'teacher');
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) { $('#adjustNote').value = ''; renderAll(); }
+    });
+    $('#btnExportScore').addEventListener('click', function () {
+      u.download('classflow-scores-' + Date.now() + '.csv', '\uFEFF' + score.exportCsv(), 'text/csv;charset=utf-8');
+      toast('平时分 CSV 已导出','ok');
+    });
+  }
+
+  function renderScore() { renderMyScore(); renderScoreTable(); }
+
+  function renderMyScore() {
+    var ses = checkin.current();
+    var box = $('#myScoreBox'), led = $('#myScoreLedger'), badge = $('#myScoreBadge');
+    if (!ses) {
+      badge.textContent = '';
+      box.innerHTML = '<p class="muted">登录学生账号后查看本人平时分与明细。</p>';
+      led.innerHTML = '';
+      return;
+    }
+    var s = score.summary(ses.sid);
+    var totalPeople = (store.getState().roster || []).length;
+    badge.innerHTML = '满分 ' + s.cap + ' · 班级第 <b>' + s.rank + '</b> / ' + totalPeople + ' 名';
+    var chips = score.ORDER.map(function (k) {
+      var b = s.breakdown[k];
+      return '<span class="score-chip' + (b.points ? ' on' : '') + '">' + score.RULES[k].label +
+        ' <b>' + (b.points > 0 ? '+' : '') + b.points + '</b></span>';
+    }).join('');
+    box.innerHTML = '<div class="my-score-top"><div class="my-score-num"><b>' + s.total +
+      '</b><span>/ ' + s.cap + '</span></div>' +
+      '<div class="my-score-bar"><div class="my-score-fill" style="width:' + s.percent + '%"></div></div>' +
+      '<div class="hint">已累计 ' + s.count + ' 条计分明细 · 签到 +2 / 签退 +1 / 答题 +1~3 / 练习 +1~3 / 弹幕 +1</div></div>' +
+      '<div class="score-chips">' + chips + '</div>';
+    var rows = score.detailRows(ses.sid).slice(0, 12);
+    if (!rows.length) {
+      led.innerHTML = '<p class="muted">暂无平时分明细:完成签到、答题或练习后自动计分。</p>';
+      return;
+    }
+    led.innerHTML = '<div class="table-wrap"><table class="table"><thead><tr><th>时间</th><th>项目</th>' +
+      '<th>分值</th><th>说明</th></tr></thead><tbody>' + rows.map(function (e) {
+        return '<tr><td>' + u.fmtTime(e.at) + '</td><td>' + u.escapeHtml(e.label) + '</td><td class="num ' +
+          (e.points > 0 ? 'pos' : 'neg') + '">' + (e.points > 0 ? '+' : '') + e.points + '</td><td>' +
+          u.escapeHtml(e.note || '-') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+
+  function renderScoreTable() {
+    var cs = score.classStats();
+    $('#scoreSummary').innerHTML =
+      '<div class="kpi"><span>班级平均</span><b>' + cs.avg + '</b></div>' +
+      '<div class="kpi"><span>最高分</span><b>' + cs.max + '</b></div>' +
+      '<div class="kpi"><span>满分人数</span><b>' + cs.full + '</b></div>' +
+      '<div class="kpi"><span>未得分人数</span><b>' + cs.zero + '</b></div>';
+    $('#scoreRules').innerHTML = '计分规则(含每日上限防刷分):' + score.rulesHtml();
+    var sel = $('#adjustSid');
+    var cur = sel.value;
+    var r = store.getState().roster || [];
+    sel.innerHTML = r.map(function (s) {
+      return '<option value="' + u.escapeHtml(s.sid) + '">' + u.escapeHtml(s.sid + ' ' + s.name) + '</option>';
+    }).join('');
+    if (cur) sel.value = cur;
+    $('#scoreTable').innerHTML = score.rowsHtml();
+  }
+
+  // ---------- 鉴权 ----------
+  function bindAuth() {
+    $('#btnInitPwd').addEventListener('click', function () {
+      var res = auth.initPassword($('#initPwd').value);
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) $('#initPwd').value = '';
+      renderAuthState();
+    });
+    $('#btnLogin').addEventListener('click', function () {
+      var res = auth.login($('#loginPwd').value);
+      toast(res.msg, res.ok ? 'ok' : 'err');
+      if (res.ok) { $('#loginPwd').value = ''; renderAuthState(); }
+    });
+    $('#btnLogout').addEventListener('click', function () { auth.logout(); renderAuthState(); toast('已退出','ok'); });
+  }
+  function renderAuthState() {
+    var init = auth.isInitialized(), ok = auth.requireTeacher();
+    $('#authState').innerHTML = '教师口令:' + (init ? '已设置' : '未设置') +
+      ' · 会话:' + (ok ? '<span class="tag ok">有效</span>' : '<span class="tag bad">未登录/过期</span>');
+    $('#initArea').style.display = init ? 'none' : '';
+    $('#logoutArea').style.display = ok ? '' : 'none';
+  }
+
+  function bindCloud() {
+    $('#btnToggleOffline').addEventListener('click', function () {
+      var s = cloud.status();
+      cloud.simulateOffline(!s.simulatedOffline);
+      toast(s.simulatedOffline ? '已恢复在线,待发消息自动同步' : '已模拟断线(弹幕将进入待发队列)','ok');
+      renderCloudStatus();
+    });
+  }
+  function renderCloudStatus() {
+    var s = cloud.status();
+    $('#cloudStatus').innerHTML = '模式:<b>' + s.mode + '</b>(本地 mock,不写生产) · 连接:' +
+      (s.simulatedOffline ? '<span class="tag bad">离线</span>' :
+       s.connected ? '<span class="tag ok">在线</span>' : '<span class="tag bad">重连中</span>') +
+      ' · 序号:' + s.seq + ' · 游标:' + s.cursor + ' · 待发:' + s.outbox;
+  }
+
+  /** 首次打开时把内置默认名单(真实《学生记分册》75 人)写入本地状态,页面直接显示姓名与学号 */
+  function seedDefaultRoster() {
+    var st = store.getState();
+    if (!(st.roster || []).length) {
+      var defaults = global.CF.DEFAULT_ROSTER || [];
+      if (defaults.length) {
+        st.roster = defaults.map(function (r) {
+          return { sid: r.sid, name: r.name, major: r.major, className: r.className || '', email: r.email || '' };
+        });
+        store.saveState(st);
+        store.appendAudit({ actor: 'system', role: 'system', action: 'ROSTER_SEED',
+          target: 'roster', detail: { count: st.roster.length, source: '学生记分册.xls' } });
+      }
+    }
+  }
+
+  function renderAll() {
+    renderTask();
+    renderCheckin();
+    renderScore();
+    renderAttSummary(); renderAttChart();
+    renderQuestions(); renderStats(); renderAuthState(); renderCloudStatus();
+    $('#studentSidLabel').textContent = studentSid || '(未设置)';
+    $('#sidInput').value = studentSid;
+    if ($('#attTable')) $('#attTable').innerHTML = attendance.rowsHtml();
+  }
+
+  function bindNavHighlight() {
+    var links = $$('.side a');
+    function update() {
+      var visible = links.filter(function (a) { return a.offsetParent !== null; });
+      if (!visible.length) return;
+      var active = visible[0];
+      visible.forEach(function (a) {
+        var el = document.querySelector(a.getAttribute('href'));
+        if (el && el.getBoundingClientRect().top <= 140) active = a;
+      });
+      links.forEach(function (a) { a.classList.toggle('active', a === active); });
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.__cfNavUpdate = update;
+    update();
+  }
+
+  function init() {
+    seedDefaultRoster();
+    // 恢复有效学生会话并绑定其学号
+    var ses = checkin.current();
+    if (ses) { studentSid = ses.sid; localStorage.setItem('CF_SID_V2', studentSid); }
+    bindNavHighlight();
+    $$('.role-tab').forEach(function (b) { b.onclick = function () { setRole(b.dataset.role); }; });
+    bindAttendance(); bindEngagement(); bindPractice(); bindAudit(); bindAuth(); bindCloud(); bindCheckin();
+    bindCheckTask(); bindScore(); bindAccuracy();
+    $('#btnSetSid').onclick = function () {
+      studentSid = $('#sidInput').value.trim();
+      localStorage.setItem('CF_SID_V2', studentSid);
+      toast(studentSid ? '学生学号已设置为 ' + studentSid : '已清空学号','ok');
+      renderAll();
+    };
+    cloud.connect();
+    // 同一浏览器多标签页演示(教师标签页发布/结束任务、调整平时分)时,学生标签页自动同步刷新
+    window.addEventListener('storage', function (e) {
+      if (e.key && e.key.indexOf('CF_') === 0) renderAll();
+    });
+    setRole('student');
+    renderAll();
+  }
+
+  global.CF.app = { init: init, setRole: setRole };
+})(window);
+
+</script>
+<script>window.addEventListener('DOMContentLoaded', function(){ CF.app.init(); });</script>
+</body>
+</html>
